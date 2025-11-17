@@ -1,4 +1,6 @@
-﻿namespace Restaurant.ViewModels
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Restaurant.ViewModels
 {
     public class ReservatieViewModel
     {
@@ -12,7 +14,7 @@
         public int TijdSlotId { get; set; }
 
         [Required(ErrorMessage = "Geef het aantal personen op")]
-        [Range(1, 20, ErrorMessage = "Het aantal personen moet tussen 1 en 20 zijn")]
+        [Range(1, int.MaxValue, ErrorMessage = "Het aantal personen moet minimaal 1 zijn")]
         [Display(Name = "Aantal personen")]
         public int AantalPersonen { get; set; }
 
@@ -21,5 +23,7 @@
         public string? Opmerking { get; set; }
 
         public List<TijdslotListViewModel>? BeschikbareTijdsloten { get; set; }
+
+        public int MaxAantalPersonen { get; set; }
     }
 }

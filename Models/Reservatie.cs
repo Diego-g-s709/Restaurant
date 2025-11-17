@@ -19,7 +19,7 @@ namespace Restaurant.Models
         public int TijdSlotId { get; set; }
 
         public string? Opmerking { get; set; }
-        public bool Bestaald { get; set; }
+        public bool Betaald { get; set; }
         public bool IsAanwezig { get; set; }
 
         [Column(TypeName = "date")]
@@ -30,6 +30,7 @@ namespace Restaurant.Models
 
         // Navigation properties
         public virtual CustomUser CustomUser { get; set; }
+
         public virtual Tijdslot Tijdslot { get; set; }
         public virtual ICollection<TafelLijst> Tafellijsten { get; set; }
         public virtual ICollection<Bestelling> Bestellingen { get; set; } = new List<Bestelling>();
