@@ -1,5 +1,10 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using Microsoft.AspNetCore.Identity
+@using Restaurant.Models
+@inject SignInManager<CustomUser> SignInManager
+@inject UserManager<CustomUser> UserManager
+
+<!DOCTYPE html>
+<html lang="nl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,12 +31,63 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
+
+                    <ul class="navbar-nav align-items-center">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item d-flex align-items-center me-3">
+                                <span class="nav-link text-dark">
+                                    Welkom, @User.Identity?.Name!
+                                </span>
+
+                                @if (User.IsInRole("Eigenaar"))
+                                {
+                                    <span class="badge bg-danger ms-1">EIGENAAR</span>
+                                }
+                                else if (User.IsInRole("Klant"))
+                                {
+                                    <span class="badge bg-info ms-1">KLANT</span>
+                                }
+                            </li>
+
+                            @if (User.IsInRole("Eigenaar"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-primary fw-bold" asp-controller="Gebruiker" asp-action="PersoneelIndex">Personeel Beheren</a>
+                                </li>
+                            }
+
+                            <li class="nav-item ms-2">
+                                <form class="form-inline" asp-controller="Gebruiker" asp-action="Logout" method="post">
+                                    <button type="submit" class="nav-link btn btn-outline-secondary btn-sm text-dark">Uitloggen</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Gebruiker" asp-action="Register">Registreren</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Gebruiker" asp-action="Login">Inloggen</a>
+                            </li>
+                        }
+                    </ul>
                 </div>
             </div>
         </nav>
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @* Hier tonen we succes berichten als die er zijn *@
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
             @RenderBody()
         </main>
     </div>
