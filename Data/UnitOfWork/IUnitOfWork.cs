@@ -4,7 +4,9 @@
     {
         IParameterRepository Parameters { get; }
         ISluitingsdagRepository Sluitingsdagen { get; }
+        ITijdslotRepository Tijdsloten { get; }
+        IReservatieRepository Reservaties { get; }
 
-        public void SaveChanges();
+        Task<int> CompleteAsync();
     }
 }
