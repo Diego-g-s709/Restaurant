@@ -14,6 +14,11 @@ builder.Services.AddDbContext<RestaurantContext>(options => options.UseSqlServer
 builder.Services.AddIdentity<CustomUser, IdentityRole>()
     .AddEntityFrameworkStores<RestaurantContext>();
 
+builder.Services.AddScoped<Restaurant.Data.Repository.IMailRepository, Restaurant.Data.Repository.MailRepository>();
+
+builder.Services.AddScoped<Restaurant.Services.EmailService>();
+
+
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
