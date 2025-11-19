@@ -1,0 +1,26 @@
+﻿@model Restaurant.Models.Mail
+
+<h2>Nieuwsbrief versturen</h2>
+
+<form asp-action="SendConfirmed" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <div class="form-group">
+        <label>Ontvangers (komma-gescheiden)</label>
+        <input name="ontvangers" class="form-control" />
+    </div>
+
+    <h4>Preview:</h4>
+    <p><strong>Onderwerp:</strong> @Model.Onderwerp</p>
+    <div class="border p-3">@Html.Raw(Model.Body)</div>
+
+    <button type="submit" class="btn btn-primary mt-3">Verstuur</button>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger mt-2">@ViewBag.Error</div>
+    }
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-success mt-2">@ViewBag.Message</div>
+    }
+</form>
