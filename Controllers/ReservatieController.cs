@@ -53,7 +53,7 @@ namespace Restaurant.Controllers
                 return View(model);
             }
 
-            // Validatie 1: Check minimum aantal personen
+            //  Check minimum aantal personen
             if (model.AantalPersonen < minPersonen)
             {
                 ModelState.AddModelError("AantalPersonen",
@@ -61,7 +61,7 @@ namespace Restaurant.Controllers
                 return View(model);
             }
 
-            // Validatie 2: Check maximum aantal personen
+            //  Check maximum aantal personen
             if (model.AantalPersonen > maxPersonen)
             {
                 ModelState.AddModelError("AantalPersonen",
@@ -69,7 +69,7 @@ namespace Restaurant.Controllers
                 return View(model);
             }
 
-            // Validatie 3: Check of datum niet in het verleden ligt
+            // Check of datum niet in het verleden ligt
             if (model.Datum.Date < DateTime.Today)
             {
                 ModelState.AddModelError("Datum",
@@ -77,7 +77,7 @@ namespace Restaurant.Controllers
                 return View(model);
             }
 
-            // Validatie 4: Check of datum niet te ver in de toekomst ligt
+            // Check of datum niet te ver in de toekomst ligt
             var maxDatum = DateTime.Today.AddDays(maxDagenVooruit);
             if (model.Datum.Date > maxDatum)
             {
@@ -86,7 +86,7 @@ namespace Restaurant.Controllers
                 return View(model);
             }
 
-            // Validatie 5: Check sluitingsdag
+            //  Check sluitingsdag
             var isGesloten = await _unitOfWork.Sluitingsdagen
                 .IsGeslotenOpDatum(model.Datum.Date);
 
@@ -104,11 +104,9 @@ namespace Restaurant.Controllers
             return RedirectToAction("KiesTijdslot");
         }
 
-        // STAP 2: Tijdslot kiezen
         [HttpGet]
         public async Task<IActionResult> KiesTijdslot()
         {
-            // Check of stap 1 is doorlopen
             if (TempData["Datum"] == null || TempData["AantalPersonen"] == null)
             {
                 TempData["ErrorMessage"] = "Kies eerst een datum en aantal personen";
@@ -118,7 +116,6 @@ namespace Restaurant.Controllers
             var datum = DateTime.Parse(TempData["Datum"].ToString());
             var aantalPersonen = (int)TempData["AantalPersonen"];
 
-            // Bewaar data weer in TempData
             TempData.Keep("Datum");
             TempData.Keep("AantalPersonen");
 
@@ -158,28 +155,22 @@ namespace Restaurant.Controllers
             return RedirectToAction("BevestigReservatie");
         }
 
-        // Helper method: Haal beschikbare tijdsloten op
-        // Helper method: Haal beschikbare tijdsloten op
         private async Task<List<TijdslotListViewModel>> GetBeschikbareTijdsloten(DateTime datum, int aantalPersonen)
         {
             var tijdsloten = await _unitOfWork.Tijdsloten.GetActieveTijdslotenAsync();
             var result = new List<TijdslotListViewModel>();
 
-            // Check of het een weekdag is (maandag = 1, vrijdag = 5)
             bool isWeekdag = datum.DayOfWeek >= DayOfWeek.Monday && datum.DayOfWeek <= DayOfWeek.Friday;
 
-            // Haal restaurant capaciteit op uit parameters
             var maxCapaciteit = await GetParameterIntValue("MaxReservatiesDagelijks", 50);
 
             foreach (var tijdslot in tijdsloten)
             {
-                // Filter tijdsloten: op weekdagen alleen diner
                 if (isWeekdag)
                 {
-                    // Skip lunch tijdsloten op weekdagen
                     if (tijdslot.Naam.Contains("lunch", StringComparison.OrdinalIgnoreCase))
                     {
-                        continue; // Skip dit tijdslot
+                        continue;
                     }
                 }
 
@@ -189,13 +180,10 @@ namespace Restaurant.Controllers
 
                 var beschikbareCapaciteit = maxCapaciteit - totaalGereserveerdPersonen;
 
-                result.Add(new TijdslotListViewModel
-                {
-                    Id = tijdslot.Id,
-                    Naam = tijdslot.Naam,
-                    Actief = tijdslot.Actief,
-                    IsBeschikbaar = beschikbareCapaciteit >= aantalPersonen
-                });
+                var viewModel = _mapper.Map<TijdslotListViewModel>(tijdslot);
+                viewModel.IsBeschikbaar = beschikbareCapaciteit >= aantalPersonen;
+
+                result.Add(viewModel);
             }
 
             return result;
@@ -263,7 +251,7 @@ namespace Restaurant.Controllers
             var aantalPersonen = (int)TempData["AantalPersonen"];
             var tijdSlotId = (int)TempData["TijdSlotId"];
 
-            // Extra validatie: check of tijdslot nog beschikbaar is
+            // check of tijdslot nog beschikbaar is
             var tijdsloten = await GetBeschikbareTijdsloten(datum, aantalPersonen);
             var geselecteerdTijdslot = tijdsloten.FirstOrDefault(t => t.Id == tijdSlotId);
 
@@ -273,30 +261,23 @@ namespace Restaurant.Controllers
                 return RedirectToAction("Create");
             }
 
-            // Maak reservatie aan
-            var reservatie = new Reservatie
-            {
-                KlantId = User.FindFirstValue(ClaimTypes.NameIdentifier),
-                Datum = datum,
-                TijdSlotId = tijdSlotId,
-                AantalPersonen = aantalPersonen,
-                Opmerking = model.Opmerking,
-                Bestaald = false,
-                IsAanwezig = false,
-                EvaluatieAantalSterren = 0
-            };
+            var reservatie = _mapper.Map<Reservatie>(model);
+
+            reservatie.KlantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            reservatie.Datum = datum;
+            reservatie.TijdSlotId = tijdSlotId;
+            reservatie.AantalPersonen = aantalPersonen;
+            reservatie.Bestaald = false;
+            reservatie.IsAanwezig = false;
+            reservatie.EvaluatieAantalSterren = 0;
 
             await _unitOfWork.Reservaties.AddAsync(reservatie);
             await _unitOfWork.CompleteAsync();
 
-            // Clear TempData
             TempData.Clear();
-
-            // Redirect naar bevestigingspagina
             return RedirectToAction("Bevestiging", new { id = reservatie.Id });
         }
 
-        // Bevestigingspagina
         [HttpGet]
         public async Task<IActionResult> Bevestiging(int id)
         {
@@ -307,17 +288,10 @@ namespace Restaurant.Controllers
                 return NotFound();
             }
 
-            // Haal tijdslot op
             var tijdslot = await _unitOfWork.Tijdsloten.GetByIdAsync(reservatie.TijdSlotId);
 
-            var viewModel = new ReservatieBevestigingViewModel
-            {
-                ReservatieId = reservatie.Id,
-                Datum = reservatie.Datum.Value,
-                TijdslotNaam = tijdslot?.Naam ?? "Onbekend",
-                AantalPersonen = reservatie.AantalPersonen,
-                Opmerking = reservatie.Opmerking
-            };
+            var viewModel = _mapper.Map<ReservatieBevestigingViewModel>(reservatie);
+            viewModel.TijdslotNaam = tijdslot?.Naam ?? "Onbekend";
 
             return View(viewModel);
         }
