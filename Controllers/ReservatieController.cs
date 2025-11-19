@@ -272,7 +272,7 @@ namespace Restaurant.Controllers
             reservatie.EvaluatieAantalSterren = 0;
 
             await _unitOfWork.Reservaties.AddAsync(reservatie);
-            await _unitOfWork.CompleteAsync();
+            await _unitOfWork.SaveAsync();
 
             TempData.Clear();
             return RedirectToAction("Bevestiging", new { id = reservatie.Id });
@@ -292,6 +292,24 @@ namespace Restaurant.Controllers
 
             var viewModel = _mapper.Map<ReservatieBevestigingViewModel>(reservatie);
             viewModel.TijdslotNaam = tijdslot?.Naam ?? "Onbekend";
+
+            return View(viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> MijnReservaties()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                TempData["ErrorMessage"] = "U moet ingelogd zijn om uw reservaties te bekijken";
+                return RedirectToAction("Login", "Account");
+            }
+
+            var reservaties = await _unitOfWork.Reservaties.GetReservatiesByKlantIdAsync(userId);
+
+            var viewModel = _mapper.Map<List<MijnReservatiesViewModel>>(reservaties);
 
             return View(viewModel);
         }

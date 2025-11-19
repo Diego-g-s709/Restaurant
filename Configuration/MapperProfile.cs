@@ -35,6 +35,15 @@
             CreateMap<Reservatie, ReservatieBevestigingViewModel>()
                 .ForMember(dest => dest.ReservatieId, opt => opt.MapFrom(src => src.Id))
                 .ForMember(dest => dest.TijdslotNaam, opt => opt.Ignore());
+
+            CreateMap<Reservatie, MijnReservatiesViewModel>()
+               .ForMember(dest => dest.ReservatieId, opt => opt.MapFrom(src => src.Id))
+               .ForMember(dest => dest.Datum, opt => opt.MapFrom(src => src.Datum.Value))
+               .ForMember(dest => dest.TijdslotNaam, opt => opt.MapFrom(src => src.Tijdslot != null ? src.Tijdslot.Naam : "Onbekend"))
+               .ForMember(dest => dest.AantalPersonen, opt => opt.MapFrom(src => src.AantalPersonen))
+               .ForMember(dest => dest.Opmerking, opt => opt.MapFrom(src => src.Opmerking))
+               .ForMember(dest => dest.Bestaald, opt => opt.MapFrom(src => src.Bestaald))
+               .ForMember(dest => dest.IsAanwezig, opt => opt.MapFrom(src => src.IsAanwezig));
         }
     }
 }
