@@ -1,15 +1,20 @@
-﻿using Microsoft.EntityFrameworkCore;
-
-namespace Restaurant.Data.UnitOfWork
+﻿namespace Restaurant.Data.UnitOfWork
 {
     public class UnitOfWork : IUnitOfWork
     {
+        private readonly RestaurantContext _context;
         private readonly RestaurantContext _context;
         public IParameterRepository Parameters { get; }
         public ISluitingsdagRepository Sluitingsdagen { get; }
         public ITijdslotRepository Tijdsloten { get; private set; }
         public IReservatieRepository Reservaties { get; private set; }
 
+        private IGenericRepository<Land> _landRepository;
+
+        public UnitOfWork(RestaurantContext context)
+        {
+            _context = context;
+        }
         public UnitOfWork(RestaurantContext context)
         {
             _context = context;
@@ -19,14 +24,14 @@ namespace Restaurant.Data.UnitOfWork
             Reservaties = new ReservatieRepository(_context);
         }
 
-        public async Task<int> CompleteAsync()
+        public IGenericRepository<Land> LandRepository
         {
-            return await _context.SaveChangesAsync();
+            get { return _landRepository ??= new GenericRepository<Land>(_context); }
         }
 
-        public void Dispose()
+        public async Task<int> SaveAsync()
         {
-            _context.Dispose();
+            return await _context.SaveChangesAsync();
         }
     }
 }
