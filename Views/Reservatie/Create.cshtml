@@ -1,0 +1,83 @@
+﻿@model Restaurant.ViewModels.ReservatieViewModel
+
+@{
+    ViewData["Title"] = "Nieuwe Reservatie";
+    var maxDatum = DateTime.Today.AddDays(90).ToString("yyyy-MM-dd");
+}
+
+
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">
+                        <i class="bi bi-calendar-check"></i> Nieuwe Reservatie
+                    </h2>
+                    <p class="mb-0 small">Kies een datum en aantal personen</p>
+                </div>
+
+                <div class="card-body p-4">
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post">
+
+                        <div class="mb-4">
+                            <label asp-for="Datum" class="form-label fw-bold">
+                                <i class="bi bi-calendar3"></i> Datum
+                            </label>
+                            <input asp-for="Datum"
+                                   class="form-control form-control-lg"
+                                   type="date"
+                                   min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                   max="@maxDatum"/>
+                            <span asp-validation-for="Datum" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Kies een datum vanaf vandaag
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="AantalPersonen" class="form-label fw-bold">
+                                <i class="bi bi-people-fill"></i> Aantal personen
+                            </label>
+                            <input asp-for="AantalPersonen"
+                                   class="form-control form-control-lg"
+                                   type="number"
+                                   min="1"
+                                   max="@Model.MaxAantalPersonen"
+                                   placeholder="Bijv. 4" />
+                            <span asp-validation-for="AantalPersonen" class="text-danger small"></span>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Maximum @Model.MaxAantalPersonen personen per reservatie
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-arrow-right-circle"></i> Doorgaan
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Annuleren
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
