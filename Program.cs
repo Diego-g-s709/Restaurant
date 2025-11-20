@@ -14,13 +14,14 @@ builder.Services.AddDbContext<RestaurantContext>(options => options.UseSqlServer
 builder.Services.AddIdentity<CustomUser, IdentityRole>()
     .AddEntityFrameworkStores<RestaurantContext>();
 
+//Testing voor reservatie bestellingen
+builder.Services.AddSession();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Gebruiker/Login"; // Pad naar de inlogpagina
     options.AccessDeniedPath = "/Home/Index"; // Pad naar de homepagina
 });
-
 
 var app = builder.Build();
 
@@ -38,7 +39,8 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
-
+//Testing voor reservatie bestellingen
+app.UseSession();
 
 app.MapControllerRoute(
     name: "default",
