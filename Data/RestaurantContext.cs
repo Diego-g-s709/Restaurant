@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿
+using Microsoft.Extensions.Options;
 using Restaurant.Models;
 
 namespace Restaurant.Data
@@ -11,7 +12,6 @@ namespace Restaurant.Data
 
         // DbSets
         public DbSet<Land> Landen { get; set; }
-
         public DbSet<CustomUser> CustomUsers { get; set; }
         public DbSet<Status> Statussen { get; set; }
         public DbSet<Tijdslot> Tijdslots { get; set; }
@@ -64,6 +64,7 @@ namespace Restaurant.Data
                     .WithMany(ts => ts.Reservaties)
                     .HasForeignKey(r => r.TijdSlotId)
                     .OnDelete(DeleteBehavior.Restrict);
+
             });
 
             // TafelLijst

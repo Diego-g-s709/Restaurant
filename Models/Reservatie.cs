@@ -30,7 +30,6 @@ namespace Restaurant.Models
 
         // Navigation properties
         public virtual CustomUser CustomUser { get; set; }
-
         public virtual Tijdslot Tijdslot { get; set; }
         public virtual ICollection<TafelLijst> Tafellijsten { get; set; }
         public virtual ICollection<Bestelling> Bestellingen { get; set; } = new List<Bestelling>();
