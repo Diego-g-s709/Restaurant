@@ -2,6 +2,7 @@
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Restaurant.Services;
 using Restaurant.ViewModels;
 
 namespace Restaurant.Controllers
@@ -11,11 +12,13 @@ namespace Restaurant.Controllers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly EmailService _emailService;
 
-        public ReservatieController(IUnitOfWork unitOfWork, IMapper mapper)
+        public ReservatieController(IUnitOfWork unitOfWork, IMapper mapper, EmailService emailService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _emailService = emailService;
         }
 
         public IActionResult Index()
@@ -260,7 +263,7 @@ namespace Restaurant.Controllers
                 TempData["ErrorMessage"] = "Het geselecteerde tijdslot is niet meer beschikbaar";
                 return RedirectToAction("Create");
             }
-
+            var tijdslot = await _unitOfWork.Tijdsloten.GetByIdAsync(tijdSlotId);
             var reservatie = _mapper.Map<Reservatie>(model);
 
             reservatie.KlantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -275,6 +278,7 @@ namespace Restaurant.Controllers
             await _unitOfWork.SaveAsync();
 
             TempData.Clear();
+
             return RedirectToAction("Bevestiging", new { id = reservatie.Id });
         }
 
@@ -315,6 +319,7 @@ namespace Restaurant.Controllers
         }
 
         // Helper methods
+
         private async Task<int> GetParameterIntValue(string naam, int defaultValue)
         {
             var parameter = await _unitOfWork.Parameters.GetByNaamAsync(naam);

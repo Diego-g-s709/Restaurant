@@ -10,6 +10,10 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 builder.Services.AddDbContext<RestaurantContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDBConnection")));
 
+builder.Services.AddScoped<Restaurant.Data.Repository.IMailRepository, Restaurant.Data.Repository.MailRepository>();
+
+builder.Services.AddScoped<Restaurant.Services.EmailService>();
+
 builder.Services.AddIdentity<CustomUser, IdentityRole>()
     .AddEntityFrameworkStores<RestaurantContext>()
     .AddDefaultTokenProviders();
@@ -17,7 +21,7 @@ builder.Services.AddIdentity<CustomUser, IdentityRole>()
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Gebruiker/Login";
-    options.AccessDeniedPath = "/Home/Index"; 
+    options.AccessDeniedPath = "/Home/Index";
 });
 
 var app = builder.Build();

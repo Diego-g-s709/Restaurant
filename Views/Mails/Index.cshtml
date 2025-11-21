@@ -1,0 +1,30 @@
+﻿@model IEnumerable<Restaurant.Models.Mail>
+
+<h2>Email Templates</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nieuw Template</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Naam</th>
+            <th>Onderwerp</th>
+            <th>Acties</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var mail in Model)
+        {
+            <tr>
+                <td>@mail.Naam</td>
+                <td>@mail.Onderwerp</td>
+                <td>
+                    <a asp-action="Create" asp-route-id="@mail.Id">Bewerken</a> |
+                    <a asp-action="Send" asp-route-id="@mail.Id">Verzenden</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
