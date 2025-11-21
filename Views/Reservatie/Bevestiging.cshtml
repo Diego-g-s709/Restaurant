@@ -1,0 +1,92 @@
+﻿@model Restaurant.ViewModels.ReservatieBevestigingViewModel
+
+@{
+    ViewData["Title"] = "Reservatie Bevestigd";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-success">
+                <div class="card-header bg-success text-white text-center py-4">
+                    <div class="mb-3">
+                        <i class="bi bi-check-circle-fill" style="font-size: 4rem;"></i>
+                    </div>
+                    <h2 class="mb-0">Reservatie Bevestigd!</h2>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <p class="lead">
+                            Bedankt voor uw reservatie!<br />
+                            U ontvangt een bevestigingsmail met alle details.
+                        </p>
+                    </div>
+
+                    <!-- Reservatie details -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="bi bi-info-circle-fill"></i> Reservatiegegevens
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <strong>Reservatienummer:</strong><br />
+                                    <span class="badge bg-primary fs-6">#@Model.ReservatieId</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>📅 Datum:</strong><br />
+                                    @Model.Datum.ToString("dddd dd MMMM yyyy")
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>🕐 Tijdslot:</strong><br />
+                                    @Model.TijdslotNaam
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>👥 Aantal personen:</strong><br />
+                                    @Model.AantalPersonen
+                                </div>
+                                @if (!string.IsNullOrEmpty(Model.Opmerking))
+                                {
+                                    <div class="col-12">
+                                        <strong>💬 Opmerking:</strong><br />
+                                        <em>@Model.Opmerking</em>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informatie -->
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-lightbulb-fill"></i> Handige informatie</h6>
+                        <ul class="mb-0 small">
+                            <li>Bewaar uw reservatienummer voor eventuele wijzigingen</li>
+                            <li>Bij verhindering kunt u annuleren tot 24 uur voor uw reservatie</li>
+                            <li>Gelieve op tijd te arriveren</li>
+                        </ul>
+                    </div>
+
+                    <!-- Actie knoppen -->
+                    <div class="d-grid gap-2 mt-4">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">
+                            <i class="bi bi-house-fill"></i> Terug naar home
+                        </a>
+                        <a asp-action="MijnReservaties" class="btn btn-outline-primary">
+                            <i class="bi bi-list-ul"></i> Bekijk al mijn reservaties
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact info -->
+            <div class="text-center mt-4 text-muted">
+                <small>
+                    Vragen? Neem contact met ons op via<br />
+                    <i class="bi bi-telephone-fill"></i> +32 9 123 45 67 |
+                    <i class="bi bi-envelope-fill"></i> info@chezantoine.be
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
