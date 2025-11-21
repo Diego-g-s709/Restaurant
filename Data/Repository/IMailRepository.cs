@@ -1,15 +1,14 @@
-﻿using System.Collections.Generic;
-using Restaurant.Models;
+﻿using Restaurant.Models;
+using System.Collections.Generic;
 
 namespace Restaurant.Data.Repository
 {
     public interface IMailRepository
     {
-        Mail? GetByName(string naam);
-        Mail? GetById(int id);
         IEnumerable<Mail> GetAll();
+        Mail Get(int id);
         void Add(Mail mail);
         void Update(Mail mail);
-        void Save();
+        void Delete(int id);
     }
 }

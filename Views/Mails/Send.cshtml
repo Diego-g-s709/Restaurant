@@ -1,26 +1,25 @@
-﻿@model Restaurant.Models.Mail
+﻿@model Restaurant.ViewModels.MailViewModel.SendMailViewModel
 
-<h2>Nieuwsbrief versturen</h2>
+<h2 class="mt-3">📩 Mail verzenden</h2>
 
-<form asp-action="SendConfirmed" method="post">
-    <input type="hidden" name="id" value="@Model.Id" />
-    <div class="form-group">
-        <label>Ontvangers (komma-gescheiden)</label>
-        <input name="ontvangers" class="form-control" />
+<form asp-action="Send" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label class="form-label">Naar:</label>
+        <input asp-for="Ontvanger" class="form-control" />
+        <span asp-validation-for="Ontvanger" class="text-danger"></span>
     </div>
 
-    <h4>Preview:</h4>
-    <p><strong>Onderwerp:</strong> @Model.Onderwerp</p>
-    <div class="border p-3">@Html.Raw(Model.Body)</div>
+    <div class="mb-3">
+        <label class="form-label">Onderwerp:</label>
+        <input asp-for="Onderwerp" class="form-control" readonly />
+    </div>
 
-    <button type="submit" class="btn btn-primary mt-3">Verstuur</button>
+    <div class="mb-3">
+        <label class="form-label">Body:</label>
+        <textarea asp-for="Body" class="form-control" rows="5" readonly></textarea>
+    </div>
 
-    @if (ViewBag.Error != null)
-    {
-        <div class="alert alert-danger mt-2">@ViewBag.Error</div>
-    }
-    @if (ViewBag.Message != null)
-    {
-        <div class="alert alert-success mt-2">@ViewBag.Message</div>
-    }
+    <button type="submit" class="btn btn-primary">📨 Verzenden</button>
 </form>

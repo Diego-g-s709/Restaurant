@@ -1,140 +1,110 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Restaurant.Models;
-using Restaurant.Data;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
 using Restaurant.Services;
-using System.Linq;
+using Restaurant.ViewModels.MailViewModel;
 
-namespace Restaurant.Controllers
+public class MailsController : Controller
 {
-    public class MailsController : Controller
+    private readonly IUnitOfWork _unit;
+    private readonly EmailService _emailService;
+    private readonly IMapper _mapper;
+
+    public MailsController(IUnitOfWork unitOfWork, EmailService emailService, IMapper mapper)
     {
-        private readonly RestaurantContext _context;
-        private readonly EmailService _emailService;
+        _unit = unitOfWork;
+        _emailService = emailService;
+        _mapper = mapper;
+    }
 
-        public MailsController(RestaurantContext context, EmailService emailService)
+    // GET: /Mails
+    public IActionResult Index()
+    {
+        var mails = _unit.Mails.GetAll()
+            .Select(m => _mapper.Map<MailViewModel>(m))
+            .ToList();
+
+        var model = new MailListViewModel
         {
-            _context = context;
-            _emailService = emailService;
-        }
+            Mails = mails
+        };
 
-        // ============================================
-        // INDEX: Toon alle mail templates
-        // ============================================
-        public IActionResult Index()
-        {
-            var mails = _context.Mails.ToList();
-            return View(mails);
-        }
+        return View(model);
+    }
 
+    // GET: /Mails/Create
+    public IActionResult Create() => View(new MailViewModel());
 
-        // ============================================
-        // CREATE: Nieuwe template aanmaken
-        // ============================================
-        public IActionResult Create()
-        {
-            return View(new Mail());
-        }
+    // POST: /Mails/Create
+    [HttpPost]
+    public IActionResult Create(MailViewModel vm)
+    {
+        if (!ModelState.IsValid) return View(vm);
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Create(Mail mail)
-        {
-            if (ModelState.IsValid)
-            {
-                _context.Mails.Add(mail);
-                _context.SaveChanges();
-                return RedirectToAction(nameof(Index));
-            }
+        var model = _mapper.Map<Restaurant.Models.Mail>(vm);
+        _unit.Mails.Add(model);
+        _unit.Save();
 
-            return View(mail);
-        }
+        return RedirectToAction(nameof(Index));
+    }
 
+    // GET: /Mails/Edit/{id}
+    public IActionResult Edit(int id)
+    {
+        var mail = _unit.Mails.Get(id);
+        if (mail == null) return NotFound();
 
-        // ============================================
-        // EDIT: Template wijzigen
-        // ============================================
-        public IActionResult Edit(int? id)
-        {
-            if (id == null) return NotFound();
+        return View(_mapper.Map<MailViewModel>(mail));
+    }
 
-            var mail = _context.Mails.Find(id);
-            if (mail == null) return NotFound();
+    // POST: /Mails/Edit
+    [HttpPost]
+    public IActionResult Edit(MailViewModel vm)
+    {
+        if (!ModelState.IsValid) return View(vm);
 
-            return View(mail);
-        }
+        var mail = _mapper.Map<Restaurant.Models.Mail>(vm);
+        _unit.Mails.Update(mail);
+        _unit.Save();
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Edit(Mail mail)
-        {
-            if (ModelState.IsValid)
-            {
-                _context.Update(mail);
-                _context.SaveChanges();
-                return RedirectToAction(nameof(Index));
-            }
+        return RedirectToAction(nameof(Index));
+    }
 
-            return View(mail);
-        }
+    // GET: /Mails/Delete/{id}
+    public IActionResult Delete(int id)
+    {
+        var mail = _unit.Mails.Get(id);
+        if (mail == null) return NotFound();
 
+        _unit.Mails.Delete(id);
+        _unit.Save();
 
-        // ============================================
-        // SEND: Email verzenden (GET)
-        // ============================================
-        public IActionResult Send(int id)
-        {
-            var mail = _context.Mails.Find(id);
-            if (mail == null) return NotFound();
+        return RedirectToAction(nameof(Index));
+    }
 
-            return View(mail);
-        }
+    // GET: /Mails/Send/{id}
+    public IActionResult Send(int id)
+    {
+        var mail = _unit.Mails.Get(id);
+        if (mail == null) return NotFound();
 
+        return View(_mapper.Map<SendMailViewModel>(mail));
+    }
 
-        // ============================================
-        // SEND: Email verzenden (POST)
-        // ============================================
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult SendConfirmed(int id, string ontvangers)
-        {
-            var mail = _context.Mails.Find(id);
-            if (mail == null) return NotFound();
+    // POST: /Mails/Send
+    [HttpPost]
+    public IActionResult Send(SendMailViewModel vm)
+    {
+        if (!ModelState.IsValid) return View(vm);
 
-            // Controle emailadres
-            if (string.IsNullOrWhiteSpace(ontvangers) || !IsValidEmail(ontvangers))
-            {
-                ViewBag.Error = "Het ingevoerde emailadres is ongeldig.";
-                return View("Send", mail);
-            }
+        var mail = _unit.Mails.Get(vm.Id);
+        if (mail == null) return NotFound();
 
-            try
-            {
-                _emailService.SendEmail(ontvangers, mail.Onderwerp, mail.Body);
-                ViewBag.Message = "Email succesvol verzonden!";
-            }
-            catch (Exception ex)
-            {
-                ViewBag.Error = $"Fout bij verzending: {ex.Message}";
-            }
+        var success = _emailService.SendEmail(vm.Ontvanger, mail.Onderwerp, mail.Body);
 
-            return View("Send", mail);
-        }
+        TempData["Message"] = success
+            ? "Email succesvol verzonden!"
+            : "❌ Er ging iets mis bij het verzenden.";
 
-
-        // ============================================
-        // Helper: Email validatie
-        // ============================================
-        private bool IsValidEmail(string email)
-        {
-            try
-            {
-                var addr = new System.Net.Mail.MailAddress(email);
-                return addr.Address == email;
-            }
-            catch
-            {
-                return false;
-            }
-        }
+        return RedirectToAction(nameof(Index));
     }
 }
