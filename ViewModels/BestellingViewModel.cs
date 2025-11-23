@@ -1,11 +1,12 @@
 ﻿
-    namespace Restaurant.ViewModels
+namespace Restaurant.ViewModels
+{
+    public class BestellingViewModel
     {
-        public class BestellingViewModel
-        {
-            public int ProductId { get; set; }
-            public string ProductNaam { get; set; }
-            public int Aantal { get; set; }
-            public decimal Prijs { get; set; }
-        }
+        public int ProductId { get; set; }
+        public string ProductNaam { get; set; }
+        public int Aantal { get; set; }
+        public decimal Prijs { get; set; }
+        public int ReservatieId { get; }
     }
+}

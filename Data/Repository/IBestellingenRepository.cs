@@ -1,6 +1,7 @@
 ﻿namespace Restaurant.Data.Repository
 {
-    public class IBestellingenRepository
+    public interface IBestellingenRepository : IGenericRepository<Bestelling>
     {
+        //Task<IEnumerable<Bestelling>> GetAllBestellingenAsync();
     }
 }
