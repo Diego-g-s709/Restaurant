@@ -4,24 +4,33 @@
 }
 
 <div class="container">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
     @* --- DEEL 1: PERSONEEL --- *@
     <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
-        <h2>Personeel Overzicht</h2>
+        <h2 class="text-dark" style="font-family: var(--font-main);">Personeel Overzicht</h2>
         <a asp-action="CreateEmployee" class="btn btn-success">
-            + Nieuwe Medewerker
+            <i class="fas fa-plus"></i> Nieuwe Medewerker
         </a>
     </div>
 
     <div class="card shadow-sm mb-5">
         <div class="card-body p-0">
-            <table class="table table-striped table-hover mb-0">
+            <table class="table table-striped table-hover mb-0 align-middle">
                 <thead class="table-dark">
                     <tr>
                         <th>Naam</th>
                         <th>Email</th>
                         <th>Functie</th>
                         <th>Status</th>
-                        <th class="text-end">Acties</th>
+                        <th class="text-end pe-4">Acties</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -47,22 +56,25 @@
                                         <span class="badge bg-secondary">Inactief</span>
                                     }
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end pe-4">
                                     <div class="btn-group" role="group">
-                                        <a asp-action="EditMedewerker" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Bewerken</a>
+                                        <a asp-action="EditMedewerker" asp-route-id="@item.Id" class="btn btn-sm btn-warning text-white" title="Bewerken">
+                                            <i class="fas fa-pen"></i>
+                                        </a>
 
                                         <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post" class="d-inline">
                                             @if (item.Actief)
                                             {
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                        onclick="return confirm('Weet je zeker dat je deze medewerker op inactief wilt zetten?');">
-                                                    Deactiveren
+                                                        title="Zet op inactief"
+                                                        onclick="return confirm('Weet je zeker dat je deze medewerker op inactief wilt zetten? Ze kunnen dan niet meer inloggen.');">
+                                                    <i class="fas fa-ban"></i>
                                                 </button>
                                             }
                                             else
                                             {
-                                                <button type="submit" class="btn btn-sm btn-outline-success">
-                                                    Activeren
+                                                <button type="submit" class="btn btn-sm btn-outline-success" title="Activeer gebruiker">
+                                                    <i class="fas fa-check"></i>
                                                 </button>
                                             }
                                         </form>
@@ -77,17 +89,17 @@
     </div>
 
     @* --- DEEL 2: KLANTEN --- *@
-    <h2 class="mt-5 mb-3">Klant Overzicht</h2>
+    <h2 class="mt-5 mb-3 text-dark" style="font-family: var(--font-main);">Klant Overzicht</h2>
 
     <div class="card shadow-sm">
         <div class="card-body p-0">
-            <table class="table table-striped table-hover mb-0">
-                <thead class="table-dark text-white">
+            <table class="table table-striped table-hover mb-0 align-middle">
+                <thead class="table-dark">
                     <tr>
                         <th>Naam</th>
                         <th>Email</th>
                         <th>Status</th>
-                        <th class="text-end">Acties</th>
+                        <th class="text-end pe-4">Acties</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -112,22 +124,25 @@
                                         <span class="badge bg-secondary">Inactief</span>
                                     }
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end pe-4">
                                     <div class="btn-group" role="group">
-                                        <a asp-action="EditMedewerker" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Bewerken</a>
+                                        <a asp-action="EditMedewerker" asp-route-id="@item.Id" class="btn btn-sm btn-warning text-white" title="Bewerken">
+                                            <i class="fas fa-pen"></i>
+                                        </a>
 
                                         <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post" class="d-inline">
                                             @if (item.Actief)
                                             {
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        title="Zet op inactief"
                                                         onclick="return confirm('Weet je zeker dat je deze klant op inactief wilt zetten?');">
-                                                    Deactiveren
+                                                    <i class="fas fa-ban"></i>
                                                 </button>
                                             }
                                             else
                                             {
-                                                <button type="submit" class="btn btn-sm btn-outline-success">
-                                                    Activeren
+                                                <button type="submit" class="btn btn-sm btn-outline-success" title="Activeer gebruiker">
+                                                    <i class="fas fa-check"></i>
                                                 </button>
                                             }
                                         </form>

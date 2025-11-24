@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.ViewModels
 {
@@ -24,17 +25,21 @@ namespace Restaurant.ViewModels
         [Compare("Wachtwoord", ErrorMessage = "Wachtwoorden komen niet overeen.")]
         public string ConfirmWachtwoord { get; set; }
 
-        // Velden uit CustomUser
-        public string? Adres { get; set; }
+        [Required(ErrorMessage = "Adres is verplicht")]
+        public string Adres { get; set; }
 
-        public string? Huisnummer { get; set; }
-        public string? Postcode { get; set; }
-        public string? Gemeente { get; set; }
+        [Required(ErrorMessage = "Huisnummer is verplicht")]
+        public string Huisnummer { get; set; }
+
+        [Required(ErrorMessage = "Postcode is verplicht")]
+        public string Postcode { get; set; }
+
+        [Required(ErrorMessage = "Gemeente is verplicht")]
+        public string Gemeente { get; set; }
 
         [Required(ErrorMessage = "Land is verplicht")]
         public int LandId { get; set; }
 
-        // Voor de dropdown
         public SelectList? LandenLijst { get; set; }
     }
 }
