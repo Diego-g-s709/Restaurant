@@ -17,6 +17,7 @@ public class MailsController : Controller
     }
 
     // GET: /Mails
+    [Authorize(Roles = "Eigenaar")]
     public IActionResult Index()
     {
         var mails = _unit.Mails.GetAll()
@@ -32,9 +33,11 @@ public class MailsController : Controller
     }
 
     // GET: /Mails/Create
+    [Authorize(Roles = "Eigenaar")]
     public IActionResult Create() => View(new MailViewModel());
 
     // POST: /Mails/Create
+    [Authorize(Roles = "Eigenaar")]
     [HttpPost]
     public IActionResult Create(MailViewModel vm)
     {
@@ -48,6 +51,7 @@ public class MailsController : Controller
     }
 
     // GET: /Mails/Edit/{id}
+    [Authorize(Roles = "Eigenaar")]
     public IActionResult Edit(int id)
     {
         var mail = _unit.Mails.Get(id);
@@ -57,6 +61,7 @@ public class MailsController : Controller
     }
 
     // POST: /Mails/Edit
+    [Authorize(Roles = "Eigenaar")]
     [HttpPost]
     public IActionResult Edit(MailViewModel vm)
     {
@@ -70,6 +75,7 @@ public class MailsController : Controller
     }
 
     // GET: /Mails/Delete/{id}
+    [Authorize(Roles = "Eigenaar")]
     public IActionResult Delete(int id)
     {
         var mail = _unit.Mails.Get(id);
@@ -82,6 +88,7 @@ public class MailsController : Controller
     }
 
     // GET: /Mails/Send/{id}
+    [Authorize(Roles = "Eigenaar")]
     public IActionResult Send(int id)
     {
         var mail = _unit.Mails.Get(id);
@@ -91,6 +98,7 @@ public class MailsController : Controller
     }
 
     // POST: /Mails/Send
+    [Authorize(Roles = "Eigenaar")]
     [HttpPost]
     public IActionResult Send(SendMailViewModel vm)
     {
