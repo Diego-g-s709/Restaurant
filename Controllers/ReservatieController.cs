@@ -263,6 +263,7 @@ namespace Restaurant.Controllers
                 TempData["ErrorMessage"] = "Het geselecteerde tijdslot is niet meer beschikbaar";
                 return RedirectToAction("Create");
             }
+
             var tijdslot = await _unitOfWork.Tijdsloten.GetByIdAsync(tijdSlotId);
             var reservatie = _mapper.Map<Reservatie>(model);
 
@@ -276,6 +277,47 @@ namespace Restaurant.Controllers
 
             await _unitOfWork.Reservaties.AddAsync(reservatie);
             await _unitOfWork.SaveAsync();
+
+            //  Verstuur bevestigingsmail
+            try
+            {
+                var klantEmail = User.FindFirstValue(ClaimTypes.Email);
+
+                if (!string.IsNullOrEmpty(klantEmail))
+                {
+                    var subject = "Reservatiebevestiging - Restaurant";
+
+                    var body = $@"Beste klant,
+                                    Uw reservatie is succesvol bevestigd!
+
+                                📅 Datum: {datum:dddd dd MMMM yyyy}
+                                🕐 Tijdslot: {tijdslot?.Naam ?? "Onbekend"}
+                                👥 Aantal personen: {aantalPersonen}";
+
+                    if (!string.IsNullOrEmpty(model.Opmerking))
+                    {
+                        body += $@"
+                        💬 Opmerking: {model.Opmerking}";
+                    }
+
+                    body += $@"
+
+                            Reservatienummer: {reservatie.Id}
+
+                        We kijken ernaar uit u te verwelkomen!
+
+                        Met vriendelijke groet,
+H                       et Restaurant Team";
+
+                    _emailService.SendEmail(klantEmail, subject, body);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log de fout, maar laat de reservatie wel doorgaan
+                // De gebruiker heeft zijn reservatie, ook al is de mail niet verstuurd
+                Console.WriteLine($"Fout bij versturen email: {ex.Message}");
+            }
 
             TempData.Clear();
 
