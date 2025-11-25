@@ -13,23 +13,19 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 builder.Services.AddDbContext<RestaurantContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDBConnection")));
 
-builder.Services.AddIdentity<CustomUser, IdentityRole>()
-    .AddEntityFrameworkStores<RestaurantContext>();
-
-// AutoMapper registreren
-builder.Services.AddAutoMapper(typeof(MappingProfile));
+builder.Services.AddScoped<Restaurant.Data.Repository.IMailRepository, Restaurant.Data.Repository.MailRepository>();
 
 // EmailService blijft hetzelfde
 builder.Services.AddScoped<EmailService>();
 
-
+builder.Services.AddIdentity<CustomUser, IdentityRole>()
     .AddEntityFrameworkStores<RestaurantContext>()
     .AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Gebruiker/Login";
-    options.AccessDeniedPath = "/Home/Index"; 
+    options.AccessDeniedPath = "/Home/Index";
 });
 
 var app = builder.Build();
