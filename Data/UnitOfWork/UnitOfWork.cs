@@ -1,4 +1,5 @@
-﻿
+using Restaurant.Data.Repository;
+
 using Restaurant.Data.Repository;
 
 namespace Restaurant.Data.UnitOfWork
@@ -7,27 +8,34 @@ namespace Restaurant.Data.UnitOfWork
     {
         private readonly RestaurantContext _context;
 
-        private IBestellingenRepository bestellingRepository;
-        private IProductRepository productRepository;
-        private ICategorieRepository categorieRepository;
+        public IMailRepository Mails { get; }
+        public IParameterRepository Parameters { get; }
+        public ISluitingsdagRepository Sluitingsdagen { get; }
+        public ITijdslotRepository Tijdsloten { get; private set; }
+        public IReservatieRepository Reservaties { get; private set; }
+
+        private IGenericRepository<Land> _landRepository;
 
         public UnitOfWork(RestaurantContext context)
         {
             _context = context;
+            Mails = new MailRepository(context);
+            Parameters = new ParameterRepository(_context);
+            Sluitingsdagen = new SluitingsdagRepository(_context);
+            Tijdsloten = new TijdslotRepository(_context);
+            Reservaties = new ReservatieRepository(_context);
         }
 
-        public IBestellingenRepository BestellingenRepository
-            => bestellingRepository ??= new BestellingenRepository(_context);
+        public IGenericRepository<Land> LandRepository =>
+            _landRepository ??= new GenericRepository<Land>(_context);
 
-        public IProductRepository ProductRepository
-            => productRepository ??= new ProductRepository(_context);
+        public int Save() => _context.SaveChanges();
 
-        public ICategorieRepository CategorieRepository
-            => categorieRepository ??= new CategorieRepository(_context);
+        public async Task<int> SaveAsync() => await _context.SaveChangesAsync();
 
-        public void SaveChanges()
+        public void Dispose()
         {
-            _context.SaveChanges();
+            _context.Dispose();
         }
     }
 }

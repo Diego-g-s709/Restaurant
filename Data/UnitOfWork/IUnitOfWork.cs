@@ -1,16 +1,18 @@
-﻿
-
 using Restaurant.Data.Repository;
+
 
 namespace Restaurant.Data.UnitOfWork
 {
-    public interface IUnitOfWork
+    public interface IUnitOfWork : IDisposable
     {
-        IBestellingenRepository BestellingenRepository { get; }
-        IProductRepository ProductRepository { get; }
-        ICategorieRepository CategorieRepository { get; }
+        IMailRepository Mails { get; }
+        IGenericRepository<Land> LandRepository { get; }
+        IParameterRepository Parameters { get; }
+        ISluitingsdagRepository Sluitingsdagen { get; }
+        ITijdslotRepository Tijdsloten { get; }
+        IReservatieRepository Reservaties { get; }
 
-        public void SaveChanges();
-
+        int Save();
+        Task<int> SaveAsync();
     }
 }

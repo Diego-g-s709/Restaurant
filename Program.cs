@@ -1,8 +1,10 @@
+using Restaurant.Data.UnitOfWork;
+using Restaurant.Configuration;
 using AutoMapper;
+using Restaurant.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -14,22 +16,27 @@ builder.Services.AddDbContext<RestaurantContext>(options => options.UseSqlServer
 builder.Services.AddIdentity<CustomUser, IdentityRole>()
     .AddEntityFrameworkStores<RestaurantContext>();
 
-//Testing voor reservatie bestellingen
-builder.Services.AddSession();
+// AutoMapper registreren
+builder.Services.AddAutoMapper(typeof(MappingProfile));
+
+// EmailService blijft hetzelfde
+builder.Services.AddScoped<EmailService>();
+
+
+    .AddEntityFrameworkStores<RestaurantContext>()
+    .AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "/Gebruiker/Login"; // Pad naar de inlogpagina
-    options.AccessDeniedPath = "/Home/Index"; // Pad naar de homepagina
+    options.LoginPath = "/Gebruiker/Login";
+    options.AccessDeniedPath = "/Home/Index"; 
 });
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -39,8 +46,6 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
-//Testing voor reservatie bestellingen
-app.UseSession();
 
 app.MapControllerRoute(
     name: "default",
