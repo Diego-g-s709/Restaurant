@@ -1,0 +1,24 @@
+﻿@{
+    ViewData["Title"] = "Reservatie";
+}
+
+<div class="container mt-5">
+    <div class="text-center">
+        <h1 class="display-4">Reservatie</h1>
+        <p class="lead">Maak hier uw tafelreservatie</p>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mt-4" role="alert">
+                <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="mt-4">
+            <a asp-action="Create" class="btn btn-primary btn-lg">
+                <i class="bi bi-calendar-plus"></i> Nieuwe reservatie maken
+            </a>
+        </div>
+    </div>
+</div>

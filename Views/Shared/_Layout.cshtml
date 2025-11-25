@@ -123,6 +123,50 @@
                                 <li class="nav-item">
                                     <a class="nav-link tropica-link" asp-controller="Gebruiker" asp-action="Login">INLOGGEN</a>
                                 </li>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Restaurant</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Reservatie" asp-action="Index">Reservatie</a>
+                        </li>
+                            <a class="nav-link" asp-controller="Mails" asp-action="Index">Mails beheren</a>
+                        </li>
+
+                    </ul>
+
+                    <ul class="navbar-nav align-items-center">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item d-flex align-items-center me-3">
+                                <span class="nav-link text-dark">
+                                    Welkom, @User.Identity?.Name!
+                                </span>
+
+                                @if (User.IsInRole("Eigenaar"))
+                                {
+                                    <span class="badge bg-danger ms-1">EIGENAAR</span>
+                                }
+                                else if (User.IsInRole("Klant"))
+                                {
+                                    <span class="badge bg-info ms-1">KLANT</span>
+                                }
+                            </li>
+
+                            @if (User.IsInRole("Eigenaar"))
+                            {
                                 <li class="nav-item">
                                     <a class="nav-link tropica-link" asp-controller="Gebruiker" asp-action="Register">REGISTREREN</a>
                                 </li>
