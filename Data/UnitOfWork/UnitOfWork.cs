@@ -11,6 +11,7 @@ namespace Restaurant.Data.UnitOfWork
         public ISluitingsdagRepository Sluitingsdagen { get; }
         public ITijdslotRepository Tijdsloten { get; private set; }
         public IReservatieRepository Reservaties { get; private set; }
+
         private IGenericRepository<Land> _landRepository;
 
         public UnitOfWork(RestaurantContext context)
