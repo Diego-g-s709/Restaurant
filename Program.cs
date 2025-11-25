@@ -1,4 +1,7 @@
+using Restaurant.Data.UnitOfWork;
+using Restaurant.Configuration;
 using AutoMapper;
+using Restaurant.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,9 +16,11 @@ builder.Services.AddDbContext<RestaurantContext>(options => options.UseSqlServer
 builder.Services.AddIdentity<CustomUser, IdentityRole>()
     .AddEntityFrameworkStores<RestaurantContext>();
 
-builder.Services.AddScoped<Restaurant.Data.Repository.IMailRepository, Restaurant.Data.Repository.MailRepository>();
+// AutoMapper registreren
+builder.Services.AddAutoMapper(typeof(MappingProfile));
 
-builder.Services.AddScoped<Restaurant.Services.EmailService>();
+// EmailService blijft hetzelfde
+builder.Services.AddScoped<EmailService>();
 
 
     .AddEntityFrameworkStores<RestaurantContext>()
