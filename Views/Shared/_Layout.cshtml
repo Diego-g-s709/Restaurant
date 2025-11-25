@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using Restaurant.Models
 @inject SignInManager<CustomUser> SignInManager
 @inject UserManager<CustomUser> UserManager
@@ -8,103 +8,162 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Restaurant</title>
+    <title>@ViewData["Title"] - Tropica</title>
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Restaurant.styles.css" asp-append-version="true" />
+
+    <link rel="icon" type="image/png" href="~/img/LogoTropica.png" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Restaurant</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Reservatie" asp-action="Index">Reservatie</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Mails" asp-action="Index">Mails beheren</a>
-                        </li>
+    <header class="tropica-header">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container-fluid d-flex justify-content-between align-items-center">
 
+                <div class="d-flex align-items-center logo-section">
+                    <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                        <img src="~/img/LogoTropica.png" alt="Tropica" class="tropica-logo" />
+                        <span class="tropica-brand-text ms-3">TROPICA</span>
+                    </a>
+                </div>
 
-                    </ul>
+                <div class="menu-section d-flex align-items-center">
 
-                    <ul class="navbar-nav align-items-center">
-                        @if (SignInManager.IsSignedIn(User))
-                        {
-                            <li class="nav-item d-flex align-items-center me-3">
-                                <span class="nav-link text-dark">
-                                    Welkom, @User.Identity?.Name!
-                                </span>
+                    <div class="nav-container collapse navbar-collapse" id="navbarContent">
+                        <ul class="navbar-nav">
+                            <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Home" asp-action="Index">HOME</a></li>
+                            <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Home" asp-action="Privacy">MENU</a></li>
+                          <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Reservatie" asp-action="Index">RESERVEREN</a></li>
+                            <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Home" asp-action="Privacy">OVER ONS</a></li>
+                            <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Home" asp-action="Contact">CONTACT</a></li>
+                        </ul>
+                    </div>
 
-                                @if (User.IsInRole("Eigenaar"))
-                                {
-                                    <span class="badge bg-danger ms-1">EIGENAAR</span>
-                                }
-                                else if (User.IsInRole("Klant"))
-                                {
-                                    <span class="badge bg-info ms-1">KLANT</span>
-                                }
-                            </li>
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        var currentUser = await UserManager.GetUserAsync(User);
 
-                            @if (User.IsInRole("Eigenaar"))
-                            {
+                        // --- INGELOGD: Toon User Icoon ---
+                        <div class="user-icon-section ms-3">
+                            <div class="dropdown">
+                                <a class="user-circle" href="#" role="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class='fas fa-user text-dark'></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="userMenu">
+
+                                    @* 1. Toon Rol (behalve voor Klant) *@
+                                    @if (!User.IsInRole("Klant"))
+                                    {
+                                        <li>
+                                            <h6 class="dropdown-header text-uppercase fw-bold text-danger" style="font-family: var(--font-main); letter-spacing: 1px;">
+                                                @if (User.IsInRole("Eigenaar"))
+                                                {
+                                                    <text>EIGENAAR</text>
+                                                }
+                                                else if (User.IsInRole("Ober"))
+                                                {
+
+                                                    <text>OBER</text>
+                                                }
+                                                else if (User.IsInRole("Kok"))
+                                                {
+
+                                                    <text>KOK</text>
+                                                }
+                                            </h6>
+                                        </li>
+                                    }
+
+                                    @* 2. Naam (Voornaam + Achternaam) *@
+                                    <li class="dropdown-item-text text-muted mb-2" style="font-size: 0.9rem;">
+                                        @if (currentUser != null)
+                                        {
+                                            <span class="fw-bold text-dark">@currentUser.Voornaam @currentUser.Achternaam</span>
+                                    
+                                            <br />
+                                            <small style="font-size: 0.75rem;">@currentUser.Email</small>
+                                        }
+                                        else
+                                        {
+                                            @User.Identity?.Name
+                                        }
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    @* 3. Beheer Link (Alleen voor Eigenaar) *@
+                                    @if (User.IsInRole("Eigenaar"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item fw-bold" asp-controller="Gebruiker" asp-action="PersoneelIndex" style="color: var(--tropica-accent);">
+                                                <i class="fas fa-users-cog me-2"></i> Personeel
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
+
+                                    @* 4. Uitloggen *@
+                                    <li>
+                                        <form asp-controller="Gebruiker" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item">Uitloggen</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        // --- NIET INGELOGD: Toon apart grijs blokje (Op desktop) ---
+                        <div class="nav-container ms-3 d-none d-lg-block">
+                            <ul class="navbar-nav flex-row" style="gap: 20px;">
                                 <li class="nav-item">
-                                    <a class="nav-link text-primary fw-bold" asp-controller="Gebruiker" asp-action="PersoneelIndex">Personeel Beheren</a>
+                                    <a class="nav-link tropica-link" asp-controller="Gebruiker" asp-action="Login">INLOGGEN</a>
                                 </li>
-                            }
+                                <li class="nav-item">
+                                    <a class="nav-link tropica-link" asp-controller="Gebruiker" asp-action="Register">REGISTREREN</a>
+                                </li>
+                            </ul>
+                        </div>
 
-                            <li class="nav-item ms-2">
-                                <form class="form-inline" asp-controller="Gebruiker" asp-action="Logout" method="post">
-                                    <button type="submit" class="nav-link btn btn-outline-secondary btn-sm text-dark">Uitloggen</button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Gebruiker" asp-action="Register">Registreren</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Gebruiker" asp-action="Login">Inloggen</a>
-                            </li>
-                        }
-                    </ul>
+                        // --- NIET INGELOGD: Mobiele versie (icoontje) ---
+                        <div class="d-lg-none ms-2">
+                            <a class="text-dark" asp-controller="Gebruiker" asp-action="Login"><i class="fas fa-sign-in-alt" style="font-size: 1.5rem;"></i></a>
+                        </div>
+                    }
+
+                    <button class="navbar-toggler ms-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @* Hier tonen we succes berichten als die er zijn *@
+
+    <div class="container-fluid p-0">
+        <main role="main">
             @if (TempData["SuccessMessage"] != null)
             {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
                     @TempData["SuccessMessage"]
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             }
-
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top footer text-muted mt-5">
         <div class="container">
-            &copy; 2025 - Restaurant - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2025 - Tropica - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

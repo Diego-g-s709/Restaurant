@@ -1,19 +1,36 @@
-﻿@model Restaurant.Models.Mail
+﻿@model Restaurant.ViewModels.MailViewModel.MailViewModel
 
-<h2>@(Model.Id == 0 ? "Nieuwe Template" : "Template Bewerken")</h2>
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nieuwe Template" : "Template Bewerken";
+}
 
-<form asp-action="@(Model.Id == 0 ? "Create" : "Edit")">
-    <div class="form-group">
-        <label>Naam</label>
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="@(Model.Id == 0 ? "Create" : "Edit")" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Naam" class="form-label"></label>
         <input asp-for="Naam" class="form-control" />
+        <span asp-validation-for="Naam" class="text-danger"></span>
     </div>
-    <div class="form-group">
-        <label>Onderwerp</label>
+
+    <div class="mb-3">
+        <label asp-for="Onderwerp" class="form-label"></label>
         <input asp-for="Onderwerp" class="form-control" />
+        <span asp-validation-for="Onderwerp" class="text-danger"></span>
     </div>
-    <div class="form-group">
-        <label>Body</label>
+
+    <div class="mb-3">
+        <label asp-for="Body" class="form-label"></label>
         <textarea asp-for="Body" class="form-control" rows="6"></textarea>
+        <span asp-validation-for="Body" class="text-danger"></span>
     </div>
+
     <button type="submit" class="btn btn-success">Opslaan</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuleren</a>
 </form>
+
+@section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+}

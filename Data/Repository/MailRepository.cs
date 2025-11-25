@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using Restaurant.Models;
+using System.Collections.Generic;
 using System.Linq;
-using Restaurant.Data;
-using Restaurant.Models;
 
 namespace Restaurant.Data.Repository
 {
@@ -14,14 +13,15 @@ namespace Restaurant.Data.Repository
             _context = context;
         }
 
-        public Mail? GetByName(string naam) =>
-            _context.Mails.FirstOrDefault(m => m.Naam == naam);
+        public IEnumerable<Mail> GetAll()
+        {
+            return _context.Mails.ToList();
+        }
 
-        public Mail? GetById(int id) =>
-            _context.Mails.Find(id);
-
-        public IEnumerable<Mail> GetAll() =>
-            _context.Mails.ToList();
+        public Mail Get(int id)
+        {
+            return _context.Mails.FirstOrDefault(m => m.Id == id);
+        }
 
         public void Add(Mail mail)
         {
@@ -33,9 +33,11 @@ namespace Restaurant.Data.Repository
             _context.Mails.Update(mail);
         }
 
-        public void Save()
+        public void Delete(int id)
         {
-            _context.SaveChanges();
+            var mail = Get(id);
+            if (mail != null)
+                _context.Mails.Remove(mail);
         }
     }
 }
