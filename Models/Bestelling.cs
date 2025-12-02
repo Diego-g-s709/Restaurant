@@ -24,6 +24,7 @@ namespace Restaurant.Models
 
         // Navigation properties
         public virtual Reservatie Reservatie { get; set; }
+
         public virtual Product Product { get; set; }
         public virtual Status Status { get; set; }
     }

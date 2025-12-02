@@ -1,4 +1,4 @@
-﻿namespace Restaurant.ViewModels.MailViewModel
+﻿namespace Restaurant.ViewModels
 {
     public class SendMailViewModel
     {

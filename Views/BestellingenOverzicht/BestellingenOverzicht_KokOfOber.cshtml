@@ -1,0 +1,47 @@
+﻿namespace Restaurant.Views.BestellingenOverzicht
+{
+@model IEnumerable<Restaurant.Models.Bestelling>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<Restaurant.Models.CustomUser> UserManager
+
+@{
+    ViewData["Title"] = "Overzicht Bestellingen";
+
+    var user = await UserManager.GetUserAsync(User);
+    var roles = await UserManager.GetRolesAsync(user);
+    bool isKokOfEigenaarOfOber = roles.Contains("Kok") || roles.Contains("Eigenaar") || roles.Contains("Ober");
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            @if (isKokOfEigenaarOfOber)
+            {
+                <th>Klant</th>
+            }
+            <th>Product</th>
+            <th>Aantal</th>
+            <th>Status</th>
+            <th>Tijdstip bestelling</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var b in Model)
+        {
+            <tr>
+                @if (isKokOfEigenaarOfOber)
+                {
+                    <td>@b.Reservatie.CustomUser.UserName</td>
+                }
+                <td>@b.Product.Naam</td>
+                <td>@b.Aantal</td>
+                <td>@b.Status?.Naam</td>
+                <td>@b.TijdstipBestelling</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+}
