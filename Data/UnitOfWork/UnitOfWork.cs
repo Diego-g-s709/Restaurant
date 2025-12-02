@@ -16,6 +16,14 @@ namespace Restaurant.Data.UnitOfWork
 
         private IGenericRepository<Land> _landRepository;
 
+        //Femke
+
+        private IBestellingenRepository bestellingenRepository;
+        private IProductRepository productRepository;
+        private ICategorieRepository categorieRepository;
+
+        //Einde Femke
+
         public UnitOfWork(RestaurantContext context)
         {
             _context = context;
@@ -28,6 +36,15 @@ namespace Restaurant.Data.UnitOfWork
 
         public IGenericRepository<Land> LandRepository =>
             _landRepository ??= new GenericRepository<Land>(_context);
+
+        public IBestellingenRepository BestellingenRepository
+            => bestellingenRepository ??= new BestellingenRepository(_context);
+
+        public IProductRepository ProductRepository
+            => productRepository ??= new ProductRepository(_context);
+
+        public ICategorieRepository CategorieRepository
+            => categorieRepository ??= new CategorieRepository(_context);
 
         public int Save() => _context.SaveChanges();
 

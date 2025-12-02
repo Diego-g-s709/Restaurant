@@ -8,14 +8,13 @@
 
 <form method="get" class="mb-3">
     <label for="typeId">Filter op type:</label>
-    <select id="typeId" name="typeId" class="form-select" style="width:250px" onchange="this.form.submit()">
+    <select id="TypeId" name="TypeId" class="form-select" style="width:250px" onchange="this.form.submit()">
         <option value="">-- Menu --</option>
 
         @foreach (var type in (IEnumerable<dynamic>)ViewBag.Types)
         {
             <option value="@type.Id"
-                    selected="@(Context.Request.Query["typeId"]
-                                         == type.Id.ToString())">
+                    selected="@(Model.TypeId == type.Id)">
             @type.Naam
         </option>
                 }
@@ -52,6 +51,10 @@
                         <input type="hidden" name="productNaam" value="@product.Naam" />
                         <input type="hidden" name="prijs" value="@(product.Prijs ?? 0)" />
 
+                        <!-- Huidige filter meenemen -->
+                        <input type="hidden" name="TypeId" value="@Model.TypeId" />
+
+
                         @for (int i = 0; i < Model.Bestellingen.Count; i++)
                         {
                             <input type="hidden" name="Bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
@@ -61,6 +64,7 @@
                         }
                         <button type="submit" class="btn btn-success btn-sm">+</button>
                     </form>
+
                 </td>
             </tr>
         }
@@ -78,12 +82,15 @@
         {
             @foreach (var b in Model.Bestellingen)
             {
-                <li class="list-group-item">
-                    @b.ProductNaam x @b.Aantal - €@(b.Prijs* b.Aantal)
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>@b.ProductNaam x @b.Aantal - €@(b.Prijs* b.Aantal)</span>
+                    <form method="post" asp-action="VerwijderUitCart" class="m-0 p-0">
+                        <input type="hidden" name="productId" value="@b.ProductId" />
+                        <button type="submit" class="btn btn-danger btn-sm">-</button>
+                    </form>
                 </li>
             }
 
-            <a asp-action="PlaatsBestelling" asp-route-bestelling="@Model.Bestellingen">Plaats bestelling</a>
         }
         else
         {
@@ -91,5 +98,21 @@
         }
     </ul>
 
+    @if (Model.Bestellingen != null && Model.Bestellingen.Any())
+    {
+        <form asp-action="PlaatsBestelling" asp-controller="Menu" method="post" class="p-2">
+            @for (int i = 0; i < Model.Bestellingen.Count; i++)
+            {
+                <input type="hidden" name="bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
+                <input type="hidden" name="bestellingen[@i].ProductNaam" value="@Model.Bestellingen[i].ProductNaam" />
+                <input type="hidden" name="bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
+                <input type="hidden" name="bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
+                <input type="hidden" name="bestellingen[@i].ReservatieId" value="@Model.Bestellingen[i].ReservatieId" />
+            }
+
+            <button type="submit" class="btn btn-success w-100">Plaats bestelling</button>
+        </form>
+    }
 </div>
+
 

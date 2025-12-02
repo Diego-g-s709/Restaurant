@@ -13,26 +13,35 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 builder.Services.AddDbContext<RestaurantContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDBConnection")));
 
-builder.Services.AddIdentity<CustomUser, IdentityRole>()
-    .AddEntityFrameworkStores<RestaurantContext>();
-
 // AutoMapper registreren
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
 // EmailService blijft hetzelfde
 builder.Services.AddScoped<EmailService>();
 
-
-    .AddEntityFrameworkStores<RestaurantContext>()
-    .AddDefaultTokenProviders();
+builder.Services.AddIdentity<CustomUser, IdentityRole>()
+.AddEntityFrameworkStores<RestaurantContext>()
+.AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Gebruiker/Login";
-    options.AccessDeniedPath = "/Home/Index"; 
+    options.AccessDeniedPath = "/Home/Index";
 });
 
+//Winkelmandje
+builder.Services.AddDistributedMemoryCache(); // session heeft een cache nodig
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(1); // hoe lang de session bewaard blijft
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true; // verplicht voor GDPR
+});
+
+
 var app = builder.Build();
+app.UseSession();
+
 
 if (!app.Environment.IsDevelopment())
 {
