@@ -19,6 +19,8 @@ builder.Services.AddAutoMapper(typeof(MappingProfile));
 
 builder.Services.AddScoped<EmailService>();
 
+builder.Services.AddHostedService<WelkomstMailService>();
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Gebruiker/Login";
