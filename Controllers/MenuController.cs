@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Restaurant.Extensions;
 
 namespace Restaurant.Controllers
 {
@@ -6,6 +7,7 @@ namespace Restaurant.Controllers
     {
         private readonly IUnitOfWork _context;
         private readonly IMapper _mapper;
+        private const string CartSessionKey = "cart";
 
         public MenuController(IUnitOfWork context, IMapper mapper)
         {
@@ -13,84 +15,106 @@ namespace Restaurant.Controllers
             _mapper = mapper;
         }
 
-        public async Task<IActionResult> Index(
-         int productId,
-         string productNaam,
-         decimal prijs,
-         int? typeId,
-         MenuViewModel vm)
+        public async Task<IActionResult> Index(int? typeId, int productId = 0, string productNaam = "", decimal prijs = 0)
         {
-            // Add to order list
+            // 1️⃣ Laad cart uit session
+            var cart = HttpContext.Session.GetObject<List<BestellingViewModel>>(CartSessionKey)
+                       ?? new List<BestellingViewModel>();
+
+            // 2️⃣ Voeg product toe als productId > 0
             if (productId > 0 && !string.IsNullOrEmpty(productNaam) && prijs > 0)
             {
-                var existing = vm.Bestellingen.FirstOrDefault(b => b.ProductId == productId);
-
+                var existing = cart.FirstOrDefault(b => b.ProductId == productId);
                 if (existing != null)
                     existing.Aantal++;
                 else
-                    vm.Bestellingen.Add(new BestellingViewModel
+                    cart.Add(new BestellingViewModel
                     {
                         ProductId = productId,
                         ProductNaam = productNaam,
                         Aantal = 1,
-                        Prijs = prijs
+                        Prijs = prijs,
+                        ReservatieId = 3
                     });
+
+                // Opslaan in session
+                HttpContext.Session.SetObject(CartSessionKey, cart);
             }
 
-            // Types voor dropdown
+            // 3️⃣ Types voor dropdown
             ViewBag.Types = await _context.CategorieRepository.GetAllOrderedAsync();
 
-            // Get products through repository (correct)
-            var producten = await _context.ProductRepository.GetMenuProducts(typeId);
+            // 4️⃣ Producten laden op basis van filter
+            int? filterTypeId = typeId == 0 ? null : typeId;
+            var producten = await _context.ProductRepository.GetMenuProducts(filterTypeId);
+            var mappedProducts = _mapper.Map<List<ProductMenuViewModel>>(producten);
 
-            if (vm.Producten == null)
+            // 5️⃣ ViewModel vullen
+            var vm = new MenuViewModel
             {
-                vm.ReservatieId = 1;
-                vm.Producten = _mapper.Map<List<ProductMenuViewModel>>(producten);
-            }
+                Producten = mappedProducts,
+                Bestellingen = cart,
+                TypeId = typeId ?? 0
+            };
 
             return View(vm);
         }
 
         [HttpPost]
-        public async Task<IActionResult> PlaatsBestelling(List<BestellingViewModel> bestellingen)
+        public IActionResult VerwijderUitCart(int productId)
         {
-            foreach (var b in bestellingen)
+            var cart = HttpContext.Session.GetObject<List<BestellingViewModel>>(CartSessionKey)
+                       ?? new List<BestellingViewModel>();
+
+            var item = cart.FirstOrDefault(b => b.ProductId == productId);
+            if (item != null)
             {
-                // Fetch the product along with its prices
+                item.Aantal--;
+                if (item.Aantal <= 0)
+                {
+                    cart.Remove(item);
+                }
+            }
+
+            HttpContext.Session.SetObject(CartSessionKey, cart);
+            return RedirectToAction("Index");
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> PlaatsBestelling()
+        {
+            var cart = HttpContext.Session.GetObject<List<BestellingViewModel>>(CartSessionKey)
+                       ?? new List<BestellingViewModel>();
+
+            foreach (var b in cart)
+            {
                 var product = await _context.ProductRepository.GetProductWithPrices(b.ProductId);
+                if (product == null) continue;
 
-                if (product == null)
-                    continue; // skip invalid product
-
-                // Get the latest price
                 var prijs = product.PrijsProducten
                     .OrderByDescending(pp => pp.DatumVanaf)
                     .FirstOrDefault()?.Prijs ?? 0;
 
-                // Create Bestelling
                 var bestelling = new Bestelling
                 {
                     ProductId = b.ProductId,
                     Aantal = b.Aantal,
                     TijdstipBestelling = DateTime.Now,
-                    StatusId = 1, // or whatever default status
-                    ReservatieId = b.ReservatieId // make sure this exists in your VM
+                    StatusId = 1,
+                    ReservatieId = b.ReservatieId
                 };
 
-                // Add to repository
                 await _context.BestellingenRepository.AddAsync(bestelling);
-
-                // Optionally, you can store the price in a view model or invoice later
                 b.Prijs = prijs;
-
-                Console.WriteLine($"Bestelling: ProductId={b.ProductId}, Aantal={b.Aantal}, Prijs={prijs}");
             }
 
-            _context.SaveChanges();
+            await _context.SaveAsync();
 
-            return RedirectToAction("Index");
+            // Clear cart na bestelling
+            HttpContext.Session.Remove(CartSessionKey);
 
+            return RedirectToAction("Index", "BestellingenOverzicht");
         }
     }
 }
