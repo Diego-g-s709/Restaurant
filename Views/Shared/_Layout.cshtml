@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using Restaurant.Models
 @inject SignInManager<CustomUser> SignInManager
 @inject UserManager<CustomUser> UserManager
@@ -36,7 +36,9 @@
                     <div class="nav-container collapse navbar-collapse" id="navbarContent">
                         <ul class="navbar-nav">
                             <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Home" asp-action="Index">HOME</a></li>
-                            <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Home" asp-action="Privacy">MENU</a></li>
+                            <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Menu" asp-action="Index">MENU</a></li>
+                            <li class="nav-item"><a class="nav-link tropica-link" asp-controller="BestellingenOverzicht" asp-action="Index">Bestellingen</a></li>
+                          <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Reservatie" asp-action="Index">RESERVEREN</a></li>
                             <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Home" asp-action="Privacy">OVER ONS</a></li>
                             <li class="nav-item"><a class="nav-link tropica-link" asp-controller="Home" asp-action="Contact">CONTACT</a></li>
                         </ul>
@@ -108,6 +110,9 @@
                             <ul class="navbar-nav flex-row" style="gap: 20px;">
                                 <li class="nav-item">
                                     <a class="nav-link tropica-link" asp-controller="Gebruiker" asp-action="Login">INLOGGEN</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link tropica-link" asp-controller="Gebruiker" asp-action="Register">REGISTREREN</a>
                                 </li>
                             </ul>
                         </div>

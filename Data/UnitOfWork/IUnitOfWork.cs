@@ -11,7 +11,13 @@ namespace Restaurant.Data.UnitOfWork
         ITijdslotRepository Tijdsloten { get; }
         IReservatieRepository Reservaties { get; }
 
+        IBestellingenRepository BestellingenRepository { get; }
+        IProductRepository ProductRepository { get; }
+
+        ICategorieRepository CategorieRepository { get; }
+
         int Save();
+
         Task<int> SaveAsync();
     }
 }
