@@ -7,6 +7,7 @@ using Restaurant.Models;
 using Restaurant.ViewModels;
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
+using Restaurant.Services;
 
 namespace Restaurant.Controllers
 {
@@ -17,19 +18,22 @@ namespace Restaurant.Controllers
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly EmailService _emailService;
 
         public GebruikerController(
             UserManager<CustomUser> userManager,
             SignInManager<CustomUser> signInManager,
             RoleManager<IdentityRole> roleManager,
             IUnitOfWork unitOfWork,
-            IMapper mapper)
+            IMapper mapper,
+            EmailService emailService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _roleManager = roleManager;
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _emailService = emailService;
         }
 
         // --- INLOGGEN ---
@@ -199,17 +203,38 @@ namespace Restaurant.Controllers
             if (ModelState.IsValid)
             {
                 var user = await _userManager.FindByEmailAsync(model.Email);
-                if (user == null || !user.Actief)
-                {
-                    return RedirectToAction("ForgotPasswordConfirmation");
-                }
 
-                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                var callbackUrl = Url.Action("ResetPassword", "Gebruiker",
-                    new { token = token, email = user.Email }, Request.Scheme);
-                // Mailservice
-                TempData["DebugResetLink"] = callbackUrl;
-                // ------------------------------------------------------------
+                if (user != null && user.Actief)
+                {
+                    var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+                    var callbackUrl = Url.Action("ResetPassword", "Gebruiker",
+                        new { token = token, email = user.Email }, Request.Scheme);
+
+                    // --- MAIL ---
+                    try
+                    {
+                        string subject = "Wachtwoord Herstellen - Tropica";
+
+                        string body = $@"Beste {user.Voornaam},
+
+U heeft een aanvraag gedaan om uw wachtwoord te herstellen.
+Klik op de onderstaande link om een nieuw wachtwoord in te stellen:
+
+{callbackUrl}
+
+Heeft u deze aanvraag niet gedaan? Dan kunt u deze mail negeren.
+
+Met vriendelijke groet,
+Het Tropica Team";
+
+                        _emailService.SendEmail(user.Email, subject, body);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"FOUT bij mailen: {ex.Message}");
+                    }
+                }
 
                 return RedirectToAction("ForgotPasswordConfirmation");
             }
