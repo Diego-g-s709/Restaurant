@@ -1,0 +1,242 @@
+﻿@model Restaurant.ViewModels.TafelToewijzenViewModel
+
+@{
+    ViewData["Title"] = "Tafel toewijzen";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-3">
+        <div class="col">
+            <a asp-action="ReservatieLijst"
+               asp-route-datum="@Model.Datum.ToString("yyyy-MM-dd")"
+               asp-route-tijdslotId="@Model.TijdslotId"
+               class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Terug naar overzicht
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Reservatie Details (Links) -->
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4 sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Reservatie Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong><i class="fas fa-user"></i> Klant:</strong><br />
+                        <span class="text-muted">@Model.KlantNaam</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong><i class="fas fa-envelope"></i> Email:</strong><br />
+                        <span class="text-muted">@Model.KlantEmail</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong><i class="fas fa-calendar"></i> Datum:</strong><br />
+                        <span class="text-muted">@Model.Datum.ToString("dddd dd MMMM yyyy")</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong><i class="fas fa-clock"></i> Tijdslot:</strong><br />
+                        <span class="text-muted">@Model.TijdslotNaam</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong><i class="fas fa-users"></i> Aantal personen:</strong><br />
+                        <span class="badge bg-dark fs-6">@Model.AantalPersonen</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Opmerking))
+                    {
+                        <div class="mb-3">
+                            <strong><i class="fas fa-comment"></i> Opmerking:</strong><br />
+                            <span class="text-muted fst-italic">@Model.Opmerking</span>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <!-- Huidige toewijzing -->
+                    @if (Model.HuidigeTafelNummers != null && Model.HuidigeTafelNummers.Any())
+                    {
+                        <div class="alert alert-info mb-3">
+                            <strong><i class="fas fa-chair"></i> Huidige tafels:</strong><br />
+                            @string.Join(", ", Model.HuidigeTafelNummers)
+                        </div>
+                    }
+
+                    <!-- Selectie info -->
+                    <div id="selectieInfo" class="alert alert-warning">
+                        <strong><i class="fas fa-check-square"></i> Geselecteerd:</strong><br />
+                        <span id="aantalGeselecteerd">@(Model.GeselecteerdeTafelIds?.Count ?? 0)</span> tafel(s)<br />
+                        <strong>Capaciteit:</strong> <span id="totaleCapaciteit">@Model.TotaleCapaciteitGeselecteerd</span> personen
+                        <br />
+                        <div id="capaciteitWaarschuwing" class="mt-2" style="display: @(Model.TotaleCapaciteitGeselecteerd < Model.AantalPersonen && (Model.GeselecteerdeTafelIds?.Any() ?? false) ? "block" : "none")">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="text-danger">Onvoldoende capaciteit!</span>
+                        </div>
+                    </div>
+
+                    <!-- Submit form -->
+                    <form asp-action="WijsTafelToe" method="post" id="tafelForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ReservatieId" value="@Model.ReservatieId" />
+
+                        <!-- Container voor dynamische hidden inputs -->
+                        <div id="tafelIdsContainer">
+                            @if (Model.GeselecteerdeTafelIds != null)
+                            {
+                                @foreach (var tafelId in Model.GeselecteerdeTafelIds)
+                                {
+                                    <input type="hidden" name="GeselecteerdeTafelIds" value="@tafelId" />
+                                }
+                            }
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100" id="submitBtn" disabled>
+                            <i class="fas fa-save"></i> Bevestig toewijzing
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tafel Overzicht (Rechts) -->
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-th"></i> Selecteer tafels</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.BeschikbareTafels != null && Model.BeschikbareTafels.Any())
+                    {
+                        <div class="row g-3" id="tafelGrid">
+                            @foreach (var tafel in Model.BeschikbareTafels.OrderBy(t => t.Nummer))
+                            {
+                                <div class="col-md-3 col-sm-4 col-6">
+                                    <div class="tafel-card @tafel.StatusClass @(tafel.IsGeselecteerd ? "selected" : "")"
+                                         data-tafel-id="@tafel.Id"
+                                         data-capaciteit="@tafel.Capaciteit"
+                                         data-beschikbaar="@tafel.IsBeschikbaar.ToString().ToLower()"
+                                         onclick="toggleTafel(this)">
+                                        <div class="tafel-nummer">
+                                            <i class="fas fa-chair"></i> @tafel.Nummer
+                                        </div>
+                                        <div class="tafel-capaciteit">
+                                            <i class="fas fa-users"></i> @tafel.Capaciteit pers.
+                                        </div>
+                                        <div class="tafel-status">
+                                            @tafel.TafelStatus
+                                        </div>
+                                        @if (tafel.IsGeselecteerd)
+                                        {
+                                            <div class="tafel-check">
+                                                <i class="fas fa-check-circle"></i>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> Er zijn geen tafels beschikbaar.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const aantalPersonen = @Model.AantalPersonen;
+        let geselecteerdeTafels = new Set(@Html.Raw(Json.Serialize(Model.GeselecteerdeTafelIds ?? new List<int>())));
+
+        // Update selectie bij laden
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSelectie();
+        });
+
+        function toggleTafel(element) {
+            const tafelId = parseInt(element.dataset.tafelId);
+            const isBeschikbaar = element.dataset.beschikbaar === 'true';
+
+            // Alleen beschikbare tafels kunnen worden geselecteerd/gedeselecteerd
+            if (!isBeschikbaar) {
+                return;
+            }
+
+            if (geselecteerdeTafels.has(tafelId)) {
+                // Deselecteer
+                geselecteerdeTafels.delete(tafelId);
+                element.classList.remove('selected');
+                const checkIcon = element.querySelector('.tafel-check');
+                if (checkIcon) {
+                    checkIcon.remove();
+                }
+            } else {
+                // Selecteer
+                geselecteerdeTafels.add(tafelId);
+                element.classList.add('selected');
+
+                // Voeg check icon toe
+                const checkDiv = document.createElement('div');
+                checkDiv.className = 'tafel-check';
+                checkDiv.innerHTML = '<i class="fas fa-check-circle"></i>';
+                element.appendChild(checkDiv);
+            }
+
+            updateSelectie();
+        }
+
+        function updateSelectie() {
+            // Bereken totale capaciteit
+            let totaleCapaciteit = 0;
+            document.querySelectorAll('.tafel-card.selected').forEach(card => {
+                totaleCapaciteit += parseInt(card.dataset.capaciteit);
+            });
+
+            // Update UI
+            document.getElementById('aantalGeselecteerd').textContent = geselecteerdeTafels.size;
+            document.getElementById('totaleCapaciteit').textContent = totaleCapaciteit;
+
+            // Toon waarschuwing als capaciteit onvoldoende is
+            const waarschuwing = document.getElementById('capaciteitWaarschuwing');
+            if (geselecteerdeTafels.size > 0 && totaleCapaciteit < aantalPersonen) {
+                waarschuwing.style.display = 'block';
+            } else {
+                waarschuwing.style.display = 'none';
+            }
+
+            // Enable/disable submit button
+            const submitBtn = document.getElementById('submitBtn');
+            if (geselecteerdeTafels.size > 0 && totaleCapaciteit >= aantalPersonen) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+
+            // Update hidden inputs - maak voor elke tafel ID een aparte hidden input
+            updateHiddenInputs();
+        }
+
+        function updateHiddenInputs() {
+            // Verwijder alle bestaande hidden inputs voor tafel IDs
+            const container = document.getElementById('tafelIdsContainer');
+            container.innerHTML = '';
+
+            // Voeg voor elke geselecteerde tafel een hidden input toe
+            geselecteerdeTafels.forEach(tafelId => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'GeselecteerdeTafelIds';
+                input.value = tafelId;
+                container.appendChild(input);
+            });
+        }
+    </script>
+}
+
+

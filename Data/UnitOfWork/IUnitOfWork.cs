@@ -1,6 +1,5 @@
 using Restaurant.Data.Repository;
 
-
 namespace Restaurant.Data.UnitOfWork
 {
     public interface IUnitOfWork : IDisposable
@@ -11,8 +10,11 @@ namespace Restaurant.Data.UnitOfWork
         ISluitingsdagRepository Sluitingsdagen { get; }
         ITijdslotRepository Tijdsloten { get; }
         IReservatieRepository Reservaties { get; }
+        ITafelRepository Tafels { get; }
+        ITafelLijstRepository TafelLijsten { get; }
 
         int Save();
+
         Task<int> SaveAsync();
     }
 }

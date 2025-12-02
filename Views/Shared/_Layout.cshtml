@@ -106,7 +106,19 @@
                                         <li><hr class="dropdown-divider"></li>
                                     }
 
-                                    @* 4. Uitloggen *@
+                                    @* 4. tafeltoewijzen (Zaalverantwoordelijke en eigenaar) *@
+                                    @if (User.IsInRole("Zaalverantwoordelijke") || User.IsInRole("Eigenaar"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item fw-bold" asp-controller="TafelToewijzing" asp-action="ReservatieLijst" style="color: var(--tropica-accent);">
+                                                <i class="fas fa-users-cog me-2"></i> Tafel toewijzen
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
+
+
+                                    @* 5. Uitloggen *@
                                     <li>
                                         <form asp-controller="Gebruiker" asp-action="Logout" method="post">
                                             <button type="submit" class="dropdown-item">Uitloggen</button>

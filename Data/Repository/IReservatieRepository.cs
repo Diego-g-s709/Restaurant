@@ -5,5 +5,11 @@
         Task<int> GetTotaalGereserveerdPersonenAsync(DateTime datum, int tijdslotId);
 
         Task<List<Reservatie>> GetReservatiesByKlantIdAsync(string klantId);
+
+        Task<List<Reservatie>> GetReservatiesByDatumEnTijdslotAsync(DateTime datum, int tijdslotId);
+
+        Task<Reservatie> GetReservatieMetDetailsAsync(int reservatieId);
+
+        Task<List<Reservatie>> GetReservatiesZonderTafelAsync(DateTime datum, int tijdslotId);
     }
 }

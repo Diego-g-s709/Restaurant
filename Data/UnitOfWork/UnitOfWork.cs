@@ -13,6 +13,8 @@ namespace Restaurant.Data.UnitOfWork
         public ISluitingsdagRepository Sluitingsdagen { get; }
         public ITijdslotRepository Tijdsloten { get; private set; }
         public IReservatieRepository Reservaties { get; private set; }
+        public ITafelRepository Tafels { get; private set; }
+        public ITafelLijstRepository TafelLijsten { get; private set; }
 
         private IGenericRepository<Land> _landRepository;
 
@@ -24,6 +26,8 @@ namespace Restaurant.Data.UnitOfWork
             Sluitingsdagen = new SluitingsdagRepository(_context);
             Tijdsloten = new TijdslotRepository(_context);
             Reservaties = new ReservatieRepository(_context);
+            Tafels = new TafelRepository(_context);
+            TafelLijsten = new TafelLijstRepository(_context);
         }
 
         public IGenericRepository<Land> LandRepository =>

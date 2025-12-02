@@ -24,5 +24,46 @@
                 .OrderByDescending(r => r.Datum)
                 .ToListAsync();
         }
+
+        // ReservatieRepository.cs (voeg deze methodes toe)
+
+        public async Task<List<Reservatie>> GetReservatiesByDatumEnTijdslotAsync(DateTime datum, int tijdslotId)
+        {
+            return await _context.Reservaties
+                .Include(r => r.CustomUser)
+                .Include(r => r.Tijdslot)
+                .Include(r => r.Tafellijsten)
+                    .ThenInclude(tl => tl.Tafel)
+                .Where(r => r.Datum == datum.Date && r.TijdSlotId == tijdslotId)
+                .OrderBy(r => r.CustomUser.Voornaam)
+                     .ThenBy(r => r.CustomUser.Achternaam)
+
+                .ToListAsync();
+        }
+
+        public async Task<Reservatie> GetReservatieMetDetailsAsync(int reservatieId)
+        {
+            return await _context.Reservaties
+                .Include(r => r.CustomUser)
+                .Include(r => r.Tijdslot)
+                .Include(r => r.Tafellijsten)
+                    .ThenInclude(tl => tl.Tafel)
+                .FirstOrDefaultAsync(r => r.Id == reservatieId);
+        }
+
+        public async Task<List<Reservatie>> GetReservatiesZonderTafelAsync(DateTime datum, int tijdslotId)
+        {
+            return await _context.Reservaties
+                .Include(r => r.CustomUser)
+                .Include(r => r.Tijdslot)
+                .Include(r => r.Tafellijsten)
+                .Where(r => r.Datum == datum.Date
+                         && r.TijdSlotId == tijdslotId
+                         && !r.Tafellijsten.Any())
+                .OrderBy(r => r.CustomUser.Voornaam)
+                    .ThenBy(r => r.CustomUser.Achternaam)
+
+                .ToListAsync();
+        }
     }
 }
