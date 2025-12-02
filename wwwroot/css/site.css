@@ -1,226 +1,598 @@
 :root {
-    --tropica-beige: #E7E4DB;
-    --tropica-nav-grey: #EEEEEE;
-    --tropica-text: #2F3A2F;
-    --tropica-accent: #5C6B5C;
-    --font-main: 'Engravers MT', 'Cinzel', serif;
+    --casa-green: #2C3E30;
+    --casa-gold: #D4A373;
+    --casa-white: #FFFFFF;
+    --font-script: 'Euphoria Script', cursive;
+    --font-body: 'Poppins', sans-serif;
 }
 
 html, body {
-    background-color: #ffffff;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    color: #212529;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
     margin: 0;
     padding: 0;
+    font-family: var(--font-body);
+    background-color: #f4f4f4;
 }
 
-/* --- HEADER  --- */
-.tropica-header {
-    background-color: var(--tropica-beige);
-    font-family: var(--font-main);
-    color: var(--tropica-text);
-    padding: 20px 40px;
-    border-bottom: 1px solid rgba(0,0,0,0.05);
+/* --- HEADER STYLING --- */
+
+.casa-header {
+    background-color: var(--casa-green);
+    width: 100%;
+    z-index: 1000;
+    padding-right: 50px;
+    padding-left: 50px;
 }
 
-/* Logo */
-.tropica-logo {
-    height: 60px;
+.casa-logo {
+    height: 70px;
     width: auto;
-    mix-blend-mode: multiply;
 }
 
-.tropica-brand-text {
-    font-size: 1.8rem;
-    letter-spacing: 2px;
-    color: var(--tropica-text);
-    text-transform: uppercase;
-    font-weight: bold;
-    font-family: var(--font-main);
+.casa-brand-text {
+    font-family: var(--font-script);
+    font-size: 3.4rem;
+    color: var(--casa-white);
+    margin-left: 15px;
+    font-weight: 400;
+    line-height: 1;
 }
 
-/* Slogan */
-.tropica-slogan {
-    font-size: 0.9rem;
-    letter-spacing: 3px;
-    color: var(--tropica-accent);
-    text-transform: uppercase;
-    margin-top: 5px;
-    font-family: var(--font-main);
+.casa-link {
+    font-family: var(--font-script);
+    font-size: 30px !important;
+    color: var(--casa-white) !important;
+    padding: 0 5px !important;
+    border-bottom: 1px solid transparent;
+    transition: border-bottom 0.3s ease;
 }
 
-/* --- NAVIGATION BLOCKS --- */
-.nav-container {
-    background-color: var(--tropica-nav-grey);
-    padding: 12px 30px;
-    display: flex;
-    align-items: center;
-}
-
-.navbar-nav {
-    gap: 25px;
-}
-
-.tropica-link {
-    font-family: var(--font-main);
-    color: var(--tropica-text) !important;
-    font-size: 0.8rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    padding: 0 !important;
-    border-bottom: 2px solid transparent;
-    transition: all 0.3s ease;
-}
-
-    .tropica-link:hover {
-        border-bottom: 2px solid var(--tropica-accent);
-        color: #000 !important;
+    .casa-link:hover {
+        border-bottom: 1px solid white;
     }
 
-/* --- USER ICON & DROPDOWN --- */
-.user-circle {
+/* User Icon (Wit rondje) */
+
+.user-circle-white {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 45px;
-    height: 45px;
+    width: 40px;
+    height: 40px;
+    border: 1px solid white;
     border-radius: 50%;
+    color: white;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+    .user-circle-white:hover {
+        background-color: white;
+        color: var(--casa-green);
+    }
+
+/* --- HOME PAGE STYLING --- */
+
+.casa-header {
+    background-color: var(--casa-green);
+    transition: background-color 0.4s ease, padding 0.4s ease;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+.header-transparent {
+    background-color: transparent !important;
+    box-shadow: none;
+}
+
+body {
+    padding-top: 90px;
+}
+
+.home-body {
+    padding-top: 0 !important;
+}
+
+.hero-section {
+    height: 95vh;
+    background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/img/afbeeldingHomepage.jpg');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+}
+
+.hero-title {
+    font-family: var(--font-script);
+    font-size: 5rem;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+}
+
+.hero-subtitle {
+    font-family: var(--font-body);
+    font-size: 1.2rem;
+    font-weight: 300;
+    margin-top: -10px;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+}
+
+.btn-hero {
+    background-color: var(--casa-gold);
+    color: white;
+    padding: 15px 50px;
+    border-radius: 50px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
     text-decoration: none;
     transition: all 0.3s;
-    background-color: var(--tropica-nav-grey);
+    border: 2px solid var(--casa-gold);
 }
 
-    .user-circle:hover {
-        background-color: var(--tropica-text);
-        color: var(--tropica-beige);
-    }
-
-    .user-circle i {
-        font-size: 1.3rem;
-    }
-
-.dropdown-menu {
-    border-radius: 0;
-    background-color: #fff;
-    border: 1px solid #ddd;
-    margin-top: 15px;
-    padding: 0.5rem 0;
-}
-
-.dropdown-item {
-    font-family: system-ui, sans-serif;
-    padding: 8px 20px;
-    color: var(--tropica-text);
-}
-
-    .dropdown-item:active, .dropdown-item:focus {
-        background-color: var(--tropica-nav-grey);
-        color: var(--tropica-text);
-    }
-
-/* --- RESPONSIVE --- */
-@media (max-width: 992px) {
-    .tropica-header {
-        padding: 10px 15px;
-    }
-
-    .slogan-section {
-        display: none;
-    }
-
-    .nav-container {
+    .btn-hero:hover {
         background-color: transparent;
-        padding: 0;
-        margin-top: 10px;
-        display: block;
+        color: white;
     }
 
-    .navbar-nav {
-        flex-direction: column;
-        gap: 10px;
-        background-color: var(--tropica-nav-grey);
-        padding: 20px;
-        width: 100%;
+.header-transparent {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-bottom: none !important;
+    padding-top: 25px !important; 
+    padding-bottom: 25px !important;
+}
+
+.header-transparent .navbar {
+    background-color: transparent !important;
+}
+
+.home-body {
+    padding-top: 0 !important;
+}
+
+.section-title {
+    text-align: center;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 2rem;
+    color: #000;
+    margin-bottom: 50px;
+}
+
+.menu-card {
+    background: white;
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    border: none;
+    transition: transform 0.3s;
+    height: 100%;
+}
+
+    .menu-card:hover {
+        transform: translateY(-10px);
     }
-}
 
-/* --- LOGIN PAGINA STYLING --- */
-.login-wrapper {
-    min-height: 80vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-top: 80px;
-    padding-bottom: 80px;
-}
-
-/* Het grijze blok */
-.login-card {
-    background-color: #D9D9D9;
-    padding: 40px 50px;
+.menu-card-img {
+    height: 250px;
+    object-fit: cover;
     width: 100%;
-    max-width: 500px;
-    border-radius: 0;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-bottom-left-radius: 30px;
+    border-bottom-right-radius: 30px;
 }
 
-.login-title {
-    text-align: center;
-    margin-bottom: 30px;
-    font-family: var(--font-main);
-    color: #000;
+.menu-card-body {
+    padding: 30px;
 }
 
-/* Labels styling (links uitgelijnd) */
-.login-label {
-    font-weight: bold;
-    color: #000;
-    display: flex;
-    align-items: center;
+.menu-title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
 }
 
-/* Inputs (Zwart balkje effect, of strakke lijn) */
-.login-input {
-    border: 2px solid #000;
-    border-radius: 0;
-    background-color: #fff;
-}
-
-    .login-input:focus {
-        box-shadow: none;
-        border-color: var(--tropica-accent);
-    }
-
-/* Linkje 'Wachtwoord vergeten' */
-.forgot-password-link {
-    font-size: 0.8rem;
-    color: #000;
-    text-decoration: none;
-    display: block;
-    text-align: center;
-    margin-top: 10px;
+.menu-text {
+    font-size: 0.9rem;
+    color: #666;
     margin-bottom: 20px;
 }
 
-    .forgot-password-link:hover {
+.btn-arrow {
+    background-color: var(--casa-gold);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    float: right;
+    margin-bottom: 20px;
+}
+
+.about-section {
+    background-color: var(--casa-green);
+    color: white;
+    padding: 50px 0;
+    margin-top: 80px;
+}
+
+.about-img {
+    width: 50%;
+}
+
+.about-title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 2rem;
+}
+
+.about-text {
+    font-size: 0.8rem;
+    line-height: 1.8;
+    opacity: 0.9;
+    margin-left: 5px;
+}
+
+.btn-about {
+    background-color: var(--casa-gold);
+    color: white;
+    padding: 12px 35px;
+    border-radius: 50px;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+/* --- SPLIT SCREEN LOGIN LAYOUT --- */
+
+.split-screen-container {
+    display: flex;
+    min-height: calc(100vh - 90px);
+    width: 100%;
+}
+
+/* LINKER KANT: Foto */
+.login-left {
+    width: 50%;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('/img/loginAfbeelding.png');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    min-height: 100%;
+}
+
+.login-right {
+    width: 50%;
+    background-color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 40px;
+}
+
+.login-form-wrapper {
+    width: 100%;
+    max-width: 550px;
+}
+
+/* Titel */
+.login-header-title {
+    font-family: var(--font-script);
+    font-size: 60px;
+    color: #333;
+    text-align: center;
+    margin-bottom: 30px;
+    font-weight: 400;
+}
+
+/* Labels */
+.casa-label {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 2px;
+    display: block;
+}
+
+/* Inputs */
+.casa-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #ccc;
+    padding: 5px 0;
+    font-size: 16px;
+    font-family: var(--font-body);
+    outline: none;
+    margin-bottom: 20px;
+    background: transparent;
+    border-radius: 0;
+}
+
+    .casa-input:focus {
+        border-bottom: 2px solid var(--casa-gold);
+    }
+
+/* Knoppen */
+.btn-casa-login {
+    width: 100%;
+    background-color: var(--casa-gold);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 16px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: 0.3s;
+}
+
+    .btn-casa-login:hover {
+        background-color: #bf8f60;
+    }
+
+/* Links */
+.casa-text-bottom {
+    text-align: center;
+    margin-top: 25px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    color: #000;
+}
+
+.link-gold {
+    color: var(--casa-gold);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+    .link-gold:hover {
         text-decoration: underline;
     }
 
-/* De paarse knoppen */
-.btn-login-custom {
-    background-color: #6A5F8A;
-    color: white;
-    border: none;
-    border-radius: 20px;
-    padding: 10px 30px;
-    font-weight: bold;
-    width: 45%;
-    text-align: center;
+.link-sub {
+    display: block;
+    margin-top: 10px;
+    color: #333;
+    font-weight: 600;
     text-decoration: none;
-    transition: background 0.3s;
+    font-size: 12px;
 }
 
-    .btn-login-custom:hover {
-        background-color: #534b6e;
+/* Mobiel */
+@media (max-width: 992px) {
+    .split-screen-container {
+        flex-direction: column;
+    }
+
+    .login-left {
+        width: 100%;
+        height: 250px;
+        min-height: 250px;
+    }
+
+    .login-right {
+        width: 100%;
+        padding: 40px 20px;
+    }
+
+    .casa-brand-text {
+        font-size: 40px;
+    }
+
+    .casa-link {
+        font-size: 20px !important;
+    }
+}
+
+/* --- HOVER FIX --- */
+.link-gold {
+    transition: color 0.3s ease;
+}
+
+    .link-gold:hover {
+        color: var(--casa-green) !important;
+        text-decoration: underline;
+    }
+
+.link-sub {
+    transition: color 0.3s ease;
+}
+
+    .link-sub:hover {
+        color: var(--casa-gold) !important;
+        text-decoration: underline;
+    }
+
+a.btn-casa-login, a.btn-casa-login:visited {
+    color: white !important;
+    text-decoration: none !important;
+    display: inline-block;
+    text-align: center;
+}
+
+    a.btn-casa-login:hover {
+        background-color: #bf8f60 !important;
+        color: white !important;
+    }
+
+.user-circle-white {
+    color: white !important;
+}
+
+    .user-circle-white i {
+        color: inherit !important;
+    }
+
+    .user-circle-white:hover {
+        color: var(--casa-green) !important;
+        background-color: white !important;
+    }
+
+    .user-circle-white:focus, .user-circle-white:active {
+        color: white !important;
+        box-shadow: none !important;
+    }
+
+.dropdown-item:active, .dropdown-item:focus {
+    color: var(--casa-white) !important;
+}
+
+.dropdown-item:hover {
+    background-color: #f4f4f4;
+    color: var(--casa-green) !important;
+}
+
+/* --- CRUD / ADMIN PAGINA STYLING --- */
+
+.btn-casa-gold {
+    background-color: var(--casa-gold);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 25px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: all 0.3s;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+    .btn-casa-gold:hover {
+        background-color: #bf8f60;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+.casa-card {
+    background-color: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.casa-table-header {
+    background-color: var(--casa-green);
+    color: var(--casa-white);
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.9rem;
+}
+
+    .casa-table-header th {
+        padding: 15px 20px;
+        font-weight: 500;
+        border: none;
+    }
+
+.casa-table tbody tr {
+    transition: background 0.2s;
+    border-bottom: 1px solid #eee;
+}
+
+.casa-table td {
+    padding: 15px 20px;
+    vertical-align: middle;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.casa-table tbody tr:nth-of-type(odd) {
+    background-color: #fff;
+}
+
+.casa-table tbody tr:nth-of-type(even) {
+    background-color: #FDFBF7;
+}
+
+.casa-table tbody tr:hover {
+    background-color: #f0eee9;
+}
+
+.badge-casa-role {
+    border: 1px solid;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+}
+
+.btn-icon {
+    width: 35px;
+    height: 35px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: none;
+    transition: all 0.2s;
+    margin-left: 5px;
+}
+
+.btn-edit {
+    background-color: var(--casa-gold);
+    color: white;
+}
+
+    .btn-edit:hover {
+        background-color: #a67c52;
         color: white;
     }
+
+.btn-delete {
+    background-color: #e57373;
+    color: white;
+}
+
+    .btn-delete:hover {
+        background-color: #d32f2f;
+        color: white;
+    }
+
+.btn-activate {
+    background-color: #81c784;
+    color: white;
+}
+
+    .btn-activate:hover {
+        background-color: #388e3c;
+        color: white;
+    }
+
+.row-inactive td {
+    color: #9999;
+    background-color: #f5f5f5 !important;
+}
+
+/* --- FOOTER STYLING --- */
+.casa-footer {
+    background-color: var(--casa-green); 
+    color: var(--casa-white);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    width: 100%;
+    margin-top: auto;
+}
