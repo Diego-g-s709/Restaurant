@@ -1,6 +1,5 @@
 using Restaurant.Data.UnitOfWork;
 using Restaurant.Configuration;
-using AutoMapper;
 using Restaurant.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,20 +8,21 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+builder.Services.AddDbContext<RestaurantContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDBConnection")));
 
-builder.Services.AddDbContext<RestaurantContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDBConnection")));
+// Identity setup
+builder.Services.AddIdentity<CustomUser, IdentityRole>()
+    .AddEntityFrameworkStores<RestaurantContext>()
+    .AddDefaultTokenProviders();
 
 // AutoMapper registreren
 builder.Services.AddAutoMapper(typeof(MappingProfile));
+
+// Repositories en services
 builder.Services.AddScoped<Restaurant.Data.Repository.IMailRepository, Restaurant.Data.Repository.MailRepository>();
-
-// EmailService blijft hetzelfde
 builder.Services.AddScoped<EmailService>();
-
-builder.Services.AddIdentity<CustomUser, IdentityRole>()
-.AddEntityFrameworkStores<RestaurantContext>()
-.AddDefaultTokenProviders();
+builder.Services.AddHostedService<WelkomstMailService>();
 
 builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
 {
@@ -35,7 +35,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Home/Index";
 });
 
-//Winkelmandje
+// Winkelmandje / Session
 builder.Services.AddDistributedMemoryCache(); // session heeft een cache nodig
 builder.Services.AddSession(options =>
 {
@@ -47,7 +47,6 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 app.UseSession();
-
 
 if (!app.Environment.IsDevelopment())
 {

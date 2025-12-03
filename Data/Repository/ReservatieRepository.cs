@@ -24,5 +24,10 @@
                 .OrderByDescending(r => r.Datum)
                 .ToListAsync();
         }
+        public IQueryable<Reservatie> Query()
+        {
+            return _context.Reservaties;
+        }
+
     }
 }
