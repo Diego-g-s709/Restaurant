@@ -15,6 +15,7 @@ builder.Services.AddDbContext<RestaurantContext>(options => options.UseSqlServer
 
 // AutoMapper registreren
 builder.Services.AddAutoMapper(typeof(MappingProfile));
+builder.Services.AddScoped<Restaurant.Data.Repository.IMailRepository, Restaurant.Data.Repository.MailRepository>();
 
 // EmailService blijft hetzelfde
 builder.Services.AddScoped<EmailService>();
