@@ -39,5 +39,12 @@ namespace Restaurant.Data.Repository
             if (mail != null)
                 _context.Mails.Remove(mail);
         }
+        public async Task<string> GetTemplateAsync(string templateName)
+        {
+            var path = Path.Combine(Directory.GetCurrentDirectory(), "Templates", $"{templateName}.html");
+
+            return File.Exists(path) ? await File.ReadAllTextAsync(path) : string.Empty;
+        }
+
     }
 }
