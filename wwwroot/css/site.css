@@ -132,7 +132,6 @@ body {
     border-radius: 50px;
     font-family: var(--font-body);
     font-weight: 600;
-    text-transform: uppercase;
     letter-spacing: 2px;
     text-decoration: none;
     transition: all 0.3s;
@@ -148,13 +147,13 @@ body {
     background-color: transparent !important;
     box-shadow: none !important;
     border-bottom: none !important;
-    padding-top: 25px !important; 
+    padding-top: 25px !important;
     padding-bottom: 25px !important;
 }
 
-.header-transparent .navbar {
-    background-color: transparent !important;
-}
+    .header-transparent .navbar {
+        background-color: transparent !important;
+    }
 
 .home-body {
     padding-top: 0 !important;
@@ -256,6 +255,26 @@ body {
     text-decoration: none;
     display: inline-block;
 }
+
+.btn-casa-outline {
+    background-color: transparent;
+    color: var(--casa-green);
+    border: 2px solid var(--casa-green);
+    border-radius: 50px;
+    padding: 10px 25px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+    .btn-casa-outline:hover {
+        background-color: var(--casa-green);
+        color: var(--casa-white);
+        transform: translateY(-2px);
+    }
 
 /* --- SPLIT SCREEN LOGIN LAYOUT --- */
 
@@ -497,7 +516,6 @@ a.btn-casa-login, a.btn-casa-login:visited {
     background-color: var(--casa-green);
     color: var(--casa-white);
     font-family: var(--font-body);
-    text-transform: uppercase;
     letter-spacing: 1px;
     font-size: 0.9rem;
 }
@@ -590,9 +608,27 @@ a.btn-casa-login, a.btn-casa-login:visited {
 
 /* --- FOOTER STYLING --- */
 .casa-footer {
-    background-color: var(--casa-green); 
+    background-color: var(--casa-green);
     color: var(--casa-white);
     border-top: 1px solid rgba(255,255,255,0.1);
     width: 100%;
     margin-top: auto;
+}
+
+/* --- RESERVATIE: TIJDSLOT SELECTIE (Klikbare Kaarten) --- */
+
+.btn-check:checked + .time-slot-card {
+    background-color: #FDFBF7;
+    border-color: var(--casa-gold) !important;
+    color: var(--casa-green);
+    box-shadow: 0 5px 15px rgba(212, 163, 115, 0.3) !important;
+}
+
+    .btn-check:checked + .time-slot-card .badge {
+        background-color: var(--casa-gold) !important;
+    }
+
+.time-slot-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--casa-gold);
 }

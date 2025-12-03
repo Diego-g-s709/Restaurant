@@ -10,5 +10,7 @@ namespace Restaurant.Data.Repository
         void Add(Mail mail);
         void Update(Mail mail);
         void Delete(int id);
+        Task<string> GetTemplateAsync(string templateName);
+
     }
 }

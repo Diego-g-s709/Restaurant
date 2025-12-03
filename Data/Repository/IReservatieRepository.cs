@@ -5,6 +5,8 @@
         Task<int> GetTotaalGereserveerdPersonenAsync(DateTime datum, int tijdslotId);
 
         Task<List<Reservatie>> GetReservatiesByKlantIdAsync(string klantId);
+        IQueryable<Reservatie> Query();
+
 
         Task<List<Reservatie>> GetReservatiesByDatumEnTijdslotAsync(DateTime datum, int tijdslotId);
 
