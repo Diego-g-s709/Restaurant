@@ -80,7 +80,6 @@ namespace Restaurant.Controllers
             return RedirectToAction("Index");
         }
 
-
         [HttpPost]
         public async Task<IActionResult> PlaatsBestelling()
         {
