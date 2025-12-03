@@ -3,156 +3,146 @@
     ViewData["Title"] = "Gebruikersbeheer";
 }
 
-<div class="container">
+<div class="container py-5">
 
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show">
-            @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
-    @* --- DEEL 1: PERSONEEL --- *@
-    <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
-        <h2 class="text-dark" style="font-family: var(--font-main);">Personeel Overzicht</h2>
-        <a asp-action="CreateEmployee" class="btn btn-success">
-            <i class="fas fa-plus"></i> Nieuwe Medewerker
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Personeel Overzicht
+        </h2>
+        <a asp-action="CreateEmployee" class="btn-casa-gold">
+            <i class="fas fa-plus me-2"></i> Nieuwe Medewerker
         </a>
     </div>
 
-    <div class="card shadow-sm mb-5">
-        <div class="card-body p-0">
-            <table class="table table-striped table-hover mb-0 align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Naam</th>
-                        <th>Email</th>
-                        <th>Functie</th>
-                        <th>Status</th>
-                        <th class="text-end pe-4">Acties</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Personeel.Any())
+    <div class="casa-card mb-5">
+        <table class="table mb-0 casa-table">
+            <thead class="casa-table-header">
+                <tr>
+                    <th>Naam</th>
+                    <th>Email</th>
+                    <th>Functie</th>
+                    <th>Status</th>
+                    <th class="text-end">Acties</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Personeel.Any())
+                {
+                    <tr><td colspan="5" class="text-center p-4 text-muted">Geen personeel gevonden.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Personeel)
                     {
-                        <tr><td colspan="5" class="text-center p-3">Geen personeel gevonden.</td></tr>
-                    }
-                    else
-                    {
-                        @foreach (var item in Model.Personeel)
-                        {
-                            <tr class="@(item.Actief ? "" : "table-secondary text-muted")">
-                                <td>@item.Voornaam @item.Achternaam</td>
-                                <td>@item.Email</td>
-                                <td><span class="badge bg-primary">@item.HuidigeRol</span></td>
-                                <td>
+                        <tr class="@(item.Actief ? "" : "row-inactive")">
+                            <td>
+                                <strong>@item.Voornaam @item.Achternaam</strong>
+                            </td>
+                            <td>@item.Email</td>
+                            <td><span class="badge-casa-role">@item.HuidigeRol</span></td>
+                            <td>
+                                @if (item.Actief)
+                                {
+                                    <span class="badge bg-success rounded-pill fw-normal px-3">Actief</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary rounded-pill fw-normal px-3">Inactief</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="EditMedewerker" asp-route-id="@item.Id" class="btn-icon btn-edit" title="Bewerken">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+
+                                <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post" class="d-inline">
                                     @if (item.Actief)
                                     {
-                                        <span class="badge bg-success">Actief</span>
+                                        <button type="submit" class="btn-icon btn-delete"
+                                                title="Deactiveren"
+                                                onclick="return confirm('Weet je zeker dat je deze medewerker op inactief wilt zetten?');">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-secondary">Inactief</span>
+                                        <button type="submit" class="btn-icon btn-activate" title="Activeren">
+                                            <i class="fas fa-check"></i>
+                                        </button>
                                     }
-                                </td>
-                                <td class="text-end pe-4">
-                                    <div class="btn-group" role="group">
-                                        <a asp-action="EditMedewerker" asp-route-id="@item.Id" class="btn btn-sm btn-warning text-white" title="Bewerken">
-                                            <i class="fas fa-pen"></i>
-                                        </a>
-
-                                        <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post" class="d-inline">
-                                            @if (item.Actief)
-                                            {
-                                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                        title="Zet op inactief"
-                                                        onclick="return confirm('Weet je zeker dat je deze medewerker op inactief wilt zetten? Ze kunnen dan niet meer inloggen.');">
-                                                    <i class="fas fa-ban"></i>
-                                                </button>
-                                            }
-                                            else
-                                            {
-                                                <button type="submit" class="btn btn-sm btn-outline-success" title="Activeer gebruiker">
-                                                    <i class="fas fa-check"></i>
-                                                </button>
-                                            }
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
+                                </form>
+                            </td>
+                        </tr>
                     }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
     </div>
 
-    @* --- DEEL 2: KLANTEN --- *@
-    <h2 class="mt-5 mb-3 text-dark" style="font-family: var(--font-main);">Klant Overzicht</h2>
+    <div class="mb-4 mt-5">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem;">
+            Klant Overzicht
+        </h2>
+    </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body p-0">
-            <table class="table table-striped table-hover mb-0 align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Naam</th>
-                        <th>Email</th>
-                        <th>Status</th>
-                        <th class="text-end pe-4">Acties</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Klanten.Any())
+    <div class="casa-card">
+        <table class="table mb-0 casa-table">
+            <thead class="casa-table-header" style="background-color: var(--casa-green);">
+                <tr>
+                    <th>Naam</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th class="text-end">Acties</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Klanten.Any())
+                {
+                    <tr><td colspan="4" class="text-center p-4 text-muted">Geen klanten gevonden.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Klanten)
                     {
-                        <tr><td colspan="4" class="text-center p-3">Geen klanten gevonden.</td></tr>
-                    }
-                    else
-                    {
-                        @foreach (var item in Model.Klanten)
-                        {
-                            <tr class="@(item.Actief ? "" : "table-secondary text-muted")">
-                                <td>@item.Voornaam @item.Achternaam</td>
-                                <td>@item.Email</td>
-                                <td>
+                        <tr class="@(item.Actief ? "" : "row-inactive")">
+                            <td><strong>@item.Voornaam @item.Achternaam</strong></td>
+                            <td>@item.Email</td>
+                            <td>
+                                @if (item.Actief)
+                                {
+                                    <span class="badge bg-success rounded-pill fw-normal px-3">Actief</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary rounded-pill fw-normal px-3">Inactief</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="EditMedewerker" asp-route-id="@item.Id" class="btn-icon btn-edit" title="Bewerken">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+
+                                <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post" class="d-inline">
                                     @if (item.Actief)
                                     {
-                                        <span class="badge bg-success">Actief</span>
+                                        <button type="submit" class="btn-icon btn-delete"
+                                                title="Deactiveren"
+                                                onclick="return confirm('Weet je zeker dat je deze klant op inactief wilt zetten?');">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-secondary">Inactief</span>
+                                        <button type="submit" class="btn-icon btn-activate" title="Activeren">
+                                            <i class="fas fa-check"></i>
+                                        </button>
                                     }
-                                </td>
-                                <td class="text-end pe-4">
-                                    <div class="btn-group" role="group">
-                                        <a asp-action="EditMedewerker" asp-route-id="@item.Id" class="btn btn-sm btn-warning text-white" title="Bewerken">
-                                            <i class="fas fa-pen"></i>
-                                        </a>
-
-                                        <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post" class="d-inline">
-                                            @if (item.Actief)
-                                            {
-                                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                        title="Zet op inactief"
-                                                        onclick="return confirm('Weet je zeker dat je deze klant op inactief wilt zetten?');">
-                                                    <i class="fas fa-ban"></i>
-                                                </button>
-                                            }
-                                            else
-                                            {
-                                                <button type="submit" class="btn btn-sm btn-outline-success" title="Activeer gebruiker">
-                                                    <i class="fas fa-check"></i>
-                                                </button>
-                                            }
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
+                                </form>
+                            </td>
+                        </tr>
                     }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
