@@ -24,6 +24,11 @@ builder.Services.AddScoped<Restaurant.Data.Repository.IMailRepository, Restauran
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddHostedService<WelkomstMailService>();
 
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+{
+    options.TokenLifespan = TimeSpan.FromDays(1);
+});
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Gebruiker/Login";
