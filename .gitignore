@@ -397,3 +397,5 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 /MVCFramework/Examen/TandartsPraktijkAPI/TandartsPraktijkAPI/Data/Script/TandartsPraktijk.sql
+/Controllers/MenuController.cs
+/Views/Shared/_Layout.cshtml
