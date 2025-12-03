@@ -268,12 +268,6 @@ namespace Restaurant.Controllers
             var reservatie = _mapper.Map<Reservatie>(model);
 
             reservatie.KlantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            reservatie.Datum = datum;
-            reservatie.TijdSlotId = tijdSlotId;
-            reservatie.AantalPersonen = aantalPersonen;
-            reservatie.Bestaald = false;
-            reservatie.IsAanwezig = false;
-            reservatie.EvaluatieAantalSterren = 0;
 
             await _unitOfWork.Reservaties.AddAsync(reservatie);
             await _unitOfWork.SaveAsync();

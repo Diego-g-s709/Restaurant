@@ -99,7 +99,7 @@ namespace Restaurant.Controllers
                     .GetAllIncludingProductAndStatusAsync();
 
                 var bestellingenZaal = allBestellingen
-                    .Where(b => b.ReservatieId == 3)
+                    .Where(b => b.ReservatieId == 16)
                     .OrderBy(b => b.Product.Naam);
 
                 return View("BestellingenOverzicht_Zaalverantwoordelijke", bestellingenZaal);

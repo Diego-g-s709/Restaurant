@@ -25,7 +25,7 @@
         <nav class="navbar navbar-expand-lg">
             <div class="container-fluid d-flex justify-content-between align-items-center px-4">
 
-                <div class="d-flex align-items-center logo-section">
+                <div class="d-flex align-items-center">
                     <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
                         <img src="~/img/LogoTropica.png" alt="Logo" class="casa-logo" />
                         <span class="casa-brand-text ms-3">Casa Tapas</span>
@@ -65,10 +65,12 @@
                                             }
                                             else if (User.IsInRole("Ober"))
                                             {
+
                                                 <text>OBER</text>
                                             }
                                             else if (User.IsInRole("Kok"))
                                             {
+
                                                 <text>KOK</text>
                                             }
                                         </h6>
@@ -96,18 +98,25 @@
                                 {
                                     <li>
                                         <a class="dropdown-item fw-bold" asp-controller="Gebruiker" asp-action="PersoneelIndex" style="color: var(--casa-green); font-family: var(--font-body);">
-                                            <i class="fas fa-users-cog me-2" style="width: 20px;"></i> Personeel
+                                            <i class="fas fa-users-cog me-2"></i> Personeel
                                         </a>
                                     </li>
-                                    
-                                    <li>
-                                        <a class="dropdown-item fw-bold" asp-controller="Mails" asp-action="Index" style="color: var(--casa-green); font-family: var(--font-body);">
-                                            <i class="fas fa-envelope-open-text me-2" style="width: 20px;"></i> Emails
-                                        </a>
-                                    </li>
-                                    
                                     <li><hr class="dropdown-divider"></li>
                                 }
+
+                                @*  tafeltoewijzen Link (Alleen voor Eigenaar en zaalverantwoordelijke) *@
+                                @if (User.IsInRole("Eigenaar") || User.IsInRole("Zaalverantwoordelijke"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="TafelToewijzing" asp-action="ReservatieLijst" style="color: var(--tropica-accent);">
+                                            <i class="fas fa-users-cog me-2"></i> Tafel toewijzen
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+
+
+
 
                                 @* 4. Uitloggen *@
                                 <li>
@@ -186,7 +195,7 @@
         </main>
     </div>
 
-    @if (ViewData["HideFooter"] == null)
+    </div> @if (ViewData["HideFooter"] == null)
     {
         <footer class="casa-footer mt-auto">
             <div class="container py-4">
@@ -205,6 +214,7 @@
             </div>
         </footer>
     }
+
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

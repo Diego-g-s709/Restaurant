@@ -10,6 +10,8 @@ namespace Restaurant.Data.UnitOfWork
         ISluitingsdagRepository Sluitingsdagen { get; }
         ITijdslotRepository Tijdsloten { get; }
         IReservatieRepository Reservaties { get; }
+        ITafelRepository Tafels { get; }
+        ITafelLijstRepository TafelLijsten { get; }
 
         IBestellingenRepository BestellingenRepository { get; }
         IProductRepository ProductRepository { get; }
