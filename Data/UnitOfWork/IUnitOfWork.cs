@@ -13,6 +13,11 @@ namespace Restaurant.Data.UnitOfWork
         ITafelRepository Tafels { get; }
         ITafelLijstRepository TafelLijsten { get; }
 
+        IBestellingenRepository BestellingenRepository { get; }
+        IProductRepository ProductRepository { get; }
+
+        ICategorieRepository CategorieRepository { get; }
+
         int Save();
 
         Task<int> SaveAsync();

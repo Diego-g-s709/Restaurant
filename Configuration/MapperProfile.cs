@@ -1,8 +1,3 @@
-using AutoMapper;
-using Restaurant.Models;
-using Restaurant.ViewModels;
-using Restaurant.ViewModels.MailViewModel;
-
 namespace Restaurant.Configuration
 {
     public class MappingProfile : Profile

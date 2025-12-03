@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Restaurant.ViewModels.MailViewModel
+namespace Restaurant.ViewModels
 {
     public class MailViewModel
     {
@@ -9,5 +9,4 @@ namespace Restaurant.ViewModels.MailViewModel
         public string Body { get; set; }
         public string Naam { get; set; }
     }
-
 }

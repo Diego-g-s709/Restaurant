@@ -1,10 +1,7 @@
 ﻿using System.Net.Mail;
 using System.Net;
-using Restaurant.ViewModels.MailViewModel;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-
-
 
 namespace Restaurant.Services
 {
@@ -53,47 +50,48 @@ namespace Restaurant.Services
                 return false;
             }
         }
-            // NIEUW: Bulk verzending met rapport
-            public async Task<SendReportViewModel> SendBulkEmailAsync(List<string> emails, string subject, string body)
-            {
-                var report = new SendReportViewModel { Subject = subject };
 
-                foreach (var email in emails)
+        // NIEUW: Bulk verzending met rapport
+        public async Task<SendReportViewModel> SendBulkEmailAsync(List<string> emails, string subject, string body)
+        {
+            var report = new SendReportViewModel { Subject = subject };
+
+            foreach (var email in emails)
+            {
+                try
                 {
-                    try
+                    if (SendEmail(email, subject, body))
                     {
-                        if (SendEmail(email, subject, body))
-                        {
-                            report.TotalSent++;
-                            _logger.LogInformation($"✅ Email verzonden naar: {email}");
-                        }
-                        else
-                        {
-                            report.TotalFailed++;
-                            report.FailedEmails.Add(new FailedEmail
-                            {
-                                Email = email,
-                                Error = "Verzending mislukt"
-                            });
-                            _logger.LogWarning($"❌ Email gefaald voor: {email}");
-                        }
+                        report.TotalSent++;
+                        _logger.LogInformation($"✅ Email verzonden naar: {email}");
                     }
-                    catch (Exception ex)
+                    else
                     {
                         report.TotalFailed++;
                         report.FailedEmails.Add(new FailedEmail
                         {
                             Email = email,
-                            Error = ex.Message
+                            Error = "Verzending mislukt"
                         });
-                        _logger.LogError(ex, $"❌ Fout bij verzenden naar: {email}");
+                        _logger.LogWarning($"❌ Email gefaald voor: {email}");
                     }
-
-                    // Kleine delay om spam te voorkomen
-                    await Task.Delay(100);
+                }
+                catch (Exception ex)
+                {
+                    report.TotalFailed++;
+                    report.FailedEmails.Add(new FailedEmail
+                    {
+                        Email = email,
+                        Error = ex.Message
+                    });
+                    _logger.LogError(ex, $"❌ Fout bij verzenden naar: {email}");
                 }
 
-                return report;
+                // Kleine delay om spam te voorkomen
+                await Task.Delay(100);
             }
+
+            return report;
         }
     }
+}
