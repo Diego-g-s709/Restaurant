@@ -36,7 +36,7 @@ namespace Restaurant.Controllers
             // KOK / OBER / EIGENAAR
             //
             if (roles.Contains("Kok") || roles.Contains("Ober")
-                //|| roles.Contains("Eigenaar")
+                || roles.Contains("Eigenaar")
                 )
             {
                 var allBestellingen = await _unitOfWork.BestellingenRepository
@@ -45,7 +45,7 @@ namespace Restaurant.Controllers
                 IEnumerable<Bestelling> bestellingen;
 
                 if (roles.Contains("Kok")
-                    //|| roles.Contains("Eigenaar")
+                    || roles.Contains("Eigenaar")
                     )
                 {
                     // Kok: geen TypeId 1
@@ -92,7 +92,7 @@ namespace Restaurant.Controllers
             // ZAALVERANTWOORDELIJKE
             //
             if (roles.Contains("Zaalverantwoordelijke")
-                || roles.Contains("Eigenaar")
+                //|| roles.Contains("Eigenaar")
                 )
             {
                 var allBestellingen = await _unitOfWork.BestellingenRepository
