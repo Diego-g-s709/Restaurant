@@ -1,9 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Mvc;
-using Restaurant.Services;
-using Restaurant.ViewModels.MailViewModel;
-
-public class MailsController : Controller
+﻿public class MailsController : Controller
 {
     private readonly IUnitOfWork _unit;
     private readonly EmailService _emailService;

@@ -1,8 +1,3 @@
-using AutoMapper;
-using Restaurant.Models;
-using Restaurant.ViewModels;
-using Restaurant.ViewModels.MailViewModel;
-
 namespace Restaurant.Configuration
 {
     public class MappingProfile : Profile
@@ -52,6 +47,16 @@ namespace Restaurant.Configuration
                .ForMember(dest => dest.Opmerking, opt => opt.MapFrom(src => src.Opmerking))
                .ForMember(dest => dest.Bestaald, opt => opt.MapFrom(src => src.Bestaald))
                .ForMember(dest => dest.IsAanwezig, opt => opt.MapFrom(src => src.IsAanwezig));
+
+            // --- PRODUCT ---
+
+            CreateMap<Product, ProductMenuViewModel>()
+                .ForMember(dest => dest.CategorieNaam, opt => opt.MapFrom(src => src.Categorie.Naam))
+                .ForMember(dest => dest.TypeNaam, opt => opt.MapFrom(src => src.Categorie.Type.Naam))
+                .ForMember(dest => dest.Prijs, opt => opt.MapFrom(src => src.PrijsProducten.Where(pp => pp.DatumVanaf <= DateTime.Now)
+                    .OrderByDescending(pp => pp.DatumVanaf)
+                    .Select(pp => (decimal?)pp.Prijs)
+                    .FirstOrDefault()));
         }
     }
 }

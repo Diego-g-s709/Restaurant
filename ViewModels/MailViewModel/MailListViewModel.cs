@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Restaurant.ViewModels.MailViewModel
+namespace Restaurant.ViewModels
 {
     public class MailListViewModel
     {
