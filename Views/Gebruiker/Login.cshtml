@@ -1,53 +1,43 @@
-﻿@model LoginViewModel
+﻿@model Restaurant.ViewModels.LoginViewModel
 @{
-    ViewData["Title"] = "Inloggen";
+    ViewData["Title"] = "Login";
+    ViewData["HideFooter"] = true;
 }
 
-<div class="login-wrapper">
-    <div class="login-card">
+<div class="split-screen-container">
+    <div class="login-left"></div>
 
-        <h2 class="login-title">Inloggen:</h2>
+    <div class="login-right">
+        <div class="login-form-wrapper">
 
-        <form asp-action="Login" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3 text-center"></div>
+            <h1 class="login-header-title">Login</h1>
 
-            <div class="row mb-3">
-                <label asp-for="Email" class="col-4 login-label text-end pe-3">Email</label>
-                <div class="col-8">
-                    <input asp-for="Email" class="form-control login-input" />
-                    <span asp-validation-for="Email" class="text-danger" style="font-size: 0.8em;"></span>
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3 text-center small"></div>
+
+                <div class="mb-2">
+                    <label asp-for="Email" class="casa-label">E-mailadres*</label>
+                    <input asp-for="Email" class="casa-input" placeholder="Je email..." />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
                 </div>
-            </div>
 
-            <div class="row mb-2">
-                <label asp-for="Wachtwoord" class="col-4 login-label text-end pe-3">Wachtwoord</label>
-                <div class="col-8">
-                    <input asp-for="Wachtwoord" class="form-control login-input" />
-                    <span asp-validation-for="Wachtwoord" class="text-danger" style="font-size: 0.8em;"></span>
+                <div class="mb-4">
+                    <label asp-for="Wachtwoord" class="casa-label">Wachtwoord*</label>
+                    <input asp-for="Wachtwoord" class="casa-input" placeholder="Je wachtwoord..." type="password" />
+                    <span asp-validation-for="Wachtwoord" class="text-danger small"></span>
                 </div>
-            </div>
 
-            <div class="row">
-                <div class="col-12">
-                    <a asp-action="ForgotPassword" class="forgot-password-link">
-                        Wachtwoord vergeten? Klik hier!
-                    </a>
+                <button type="submit" class="btn-casa-login">LOGIN</button>
+
+                <div class="casa-text-bottom">
+                    Nog geen account? <a asp-action="Register" class="link-gold">Registreer nu!</a>
+                    <a asp-action="ForgotPassword" class="link-sub mt-2">Wachtwoord vergeten? Klik hier!</a>
                 </div>
-            </div>
 
-            <div class="d-flex justify-content-between mt-3 px-2">
-                <a asp-action="Register" class="btn btn-login-custom">
-                    Registreer
-                </a>
+                <input type="hidden" asp-for="RememberMe" value="true" />
+            </form>
 
-                <button type="submit" class="btn btn-login-custom">
-                    Inloggen
-                </button>
-            </div>
-
-            <input type="hidden" asp-for="RememberMe" value="true" />
-        </form>
-
+        </div>
     </div>
 </div>
 

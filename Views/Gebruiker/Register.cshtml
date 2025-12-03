@@ -1,131 +1,109 @@
 ﻿@model Restaurant.ViewModels.RegisterViewModel
 @{
     ViewData["Title"] = "Registreren";
+    ViewData["HideFooter"] = true;
 }
 
-<div class="login-wrapper">
-    <div class="login-card">
+<div class="split-screen-container">
 
-        <h2 class="login-title">Nieuwe Klant:</h2>
+    <div class="login-left"></div>
 
-        <form asp-action="Register" method="post">
-            <div asp-validation-summary="All" class="text-danger mb-3 text-center" style="font-size: 0.85rem;"></div>
+    <div class="login-right">
+        <div class="login-form-wrapper">
 
-            <div class="row mb-2">
-                <label asp-for="Voornaam" class="col-4 login-label text-end pe-3">
-                    Voornaam <span class="text-danger">*</span>
-                </label>
-                <div class="col-8">
-                    <input asp-for="Voornaam" class="form-control login-input" />
-                    <span asp-validation-for="Voornaam" class="text-danger" style="font-size: 0.7em;"></span>
+            <h1 class="login-header-title">Registreren</h1>
+
+            <form asp-action="Register" method="post">
+                <div asp-validation-summary="All" class="text-danger mb-3 text-center small"></div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <label asp-for="Voornaam" class="casa-label">Voornaam*</label>
+                            <input asp-for="Voornaam" class="casa-input" />
+                            <span asp-validation-for="Voornaam" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2">
+                            <label asp-for="Achternaam" class="casa-label">Achternaam*</label>
+                            <input asp-for="Achternaam" class="casa-input" />
+                            <span asp-validation-for="Achternaam" class="text-danger small"></span>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="row mb-2">
-                <label asp-for="Achternaam" class="col-4 login-label text-end pe-3">
-                    Achternaam <span class="text-danger">*</span>
-                </label>
-                <div class="col-8">
-                    <input asp-for="Achternaam" class="form-control login-input" />
-                    <span asp-validation-for="Achternaam" class="text-danger" style="font-size: 0.7em;"></span>
+                <div class="mb-2">
+                    <label asp-for="Email" class="casa-label">E-mailadres*</label>
+                    <input asp-for="Email" class="casa-input" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
                 </div>
-            </div>
 
-            <div class="row mb-2">
-                <label asp-for="Email" class="col-4 login-label text-end pe-3">
-                    Email <span class="text-danger">*</span>
-                </label>
-                <div class="col-8">
-                    <input asp-for="Email" class="form-control login-input" />
-                    <span asp-validation-for="Email" class="text-danger" style="font-size: 0.7em;"></span>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-2">
+                            <label asp-for="Adres" class="casa-label">Straat*</label>
+                            <input asp-for="Adres" class="casa-input" />
+                            <span asp-validation-for="Adres" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-2">
+                            <label asp-for="Huisnummer" class="casa-label">Nr*</label>
+                            <input asp-for="Huisnummer" class="casa-input" />
+                            <span asp-validation-for="Huisnummer" class="text-danger small"></span>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="row mb-2">
-                <label asp-for="Wachtwoord" class="col-4 login-label text-end pe-3">
-                    Wachtwoord <span class="text-danger">*</span>
-                </label>
-                <div class="col-8">
-                    <input asp-for="Wachtwoord" class="form-control login-input" />
-                    <span asp-validation-for="Wachtwoord" class="text-danger" style="font-size: 0.7em;"></span>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-2">
+                            <label asp-for="Gemeente" class="casa-label">Gemeente*</label>
+                            <input asp-for="Gemeente" class="casa-input" />
+                            <span asp-validation-for="Gemeente" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-2">
+                            <label asp-for="Postcode" class="casa-label">Postcode*</label>
+                            <input asp-for="Postcode" class="casa-input" />
+                            <span asp-validation-for="Postcode" class="text-danger small"></span>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="row mb-3">
-                <label asp-for="ConfirmWachtwoord" class="col-4 login-label text-end pe-3">
-                    Bevestig <span class="text-danger">*</span>
-                </label>
-                <div class="col-8">
-                    <input asp-for="ConfirmWachtwoord" class="form-control login-input" />
-                    <span asp-validation-for="ConfirmWachtwoord" class="text-danger" style="font-size: 0.7em;"></span>
-                </div>
-            </div>
-
-            <hr class="my-3" style="border-top: 1px solid #000;" />
-
-            <div class="row mb-2">
-                <label asp-for="Adres" class="col-4 login-label text-end pe-3">
-                    Straat <span class="text-danger">*</span>
-                </label>
-                <div class="col-8">
-                    <input asp-for="Adres" class="form-control login-input" />
-                    <span asp-validation-for="Adres" class="text-danger" style="font-size: 0.7em;"></span>
-                </div>
-            </div>
-
-            <div class="row mb-2">
-                <label asp-for="Huisnummer" class="col-4 login-label text-end pe-3">
-                    Nr <span class="text-danger">*</span>
-                </label>
-                <div class="col-8">
-                    <input asp-for="Huisnummer" class="form-control login-input" />
-                    <span asp-validation-for="Huisnummer" class="text-danger" style="font-size: 0.7em;"></span>
-                </div>
-            </div>
-
-            <div class="row mb-2">
-                <label asp-for="Postcode" class="col-4 login-label text-end pe-3">
-                    Postcode <span class="text-danger">*</span>
-                </label>
-                <div class="col-8">
-                    <input asp-for="Postcode" class="form-control login-input" />
-                    <span asp-validation-for="Postcode" class="text-danger" style="font-size: 0.7em;"></span>
-                </div>
-            </div>
-
-            <div class="row mb-2">
-                <label asp-for="Gemeente" class="col-4 login-label text-end pe-3">
-                    Gemeente <span class="text-danger">*</span>
-                </label>
-                <div class="col-8">
-                    <input asp-for="Gemeente" class="form-control login-input" />
-                    <span asp-validation-for="Gemeente" class="text-danger" style="font-size: 0.7em;"></span>
-                </div>
-            </div>
-
-            <div class="row mb-4">
-                <label asp-for="LandId" class="col-4 login-label text-end pe-3">
-                    Land <span class="text-danger">*</span>
-                </label>
-                <div class="col-8">
-                    <select asp-for="LandId" class="form-control login-input" asp-items="Model.LandenLijst">
-                        <option value="">-- Kies --</option>
+                <div class="mb-2">
+                    <label asp-for="LandId" class="casa-label">Land*</label>
+                    <select asp-for="LandId" class="casa-input" asp-items="Model.LandenLijst" style="padding: 5px 0;">
+                        <option value="">-- Kies een land --</option>
                     </select>
-                    <span asp-validation-for="LandId" class="text-danger" style="font-size: 0.7em;"></span>
+                    <span asp-validation-for="LandId" class="text-danger small"></span>
                 </div>
-            </div>
 
-            <div class="d-flex justify-content-between mt-3 px-2">
-                <a asp-action="Login" class="btn btn-login-custom" style="background-color: #999;">
-                    Annuleren
-                </a>
+                <div class="mb-2">
+                    <label asp-for="Wachtwoord" class="casa-label">Wachtwoord*</label>
+                    <input asp-for="Wachtwoord" class="casa-input" type="password" />
+                    <span asp-validation-for="Wachtwoord" class="text-danger small"></span>
+                </div>
 
-                <button type="submit" class="btn btn-login-custom">
-                    Registreren
+                <div class="mb-2">
+                    <label asp-for="ConfirmWachtwoord" class="casa-label">Wachtwoord bevestigen*</label>
+                    <input asp-for="ConfirmWachtwoord" class="casa-input" type="password" />
+                    <span asp-validation-for="ConfirmWachtwoord" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn-casa-login">
+                    ACCOUNT AANMAKEN
                 </button>
-            </div>
-        </form>
 
+                <div class="casa-text-bottom">
+                    Heb je al een account?
+                    <a asp-action="Login" class="link-gold">Log in!</a>
+                </div>
+
+            </form>
+        </div>
     </div>
 </div>
 

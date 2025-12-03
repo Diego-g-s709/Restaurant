@@ -3,7 +3,7 @@
 
 // Write your JavaScript code.
 
-//Verwijderd alert binnen 3 seconden
+// 1. Verwijder alerts automatisch binnen 3 seconden
 document.addEventListener("DOMContentLoaded", function () {
     var alerts = document.querySelectorAll('.alert-success, .alert-danger');
 
@@ -14,4 +14,32 @@ document.addEventListener("DOMContentLoaded", function () {
             bsAlert.close();
         }, 3000);
     });
+});
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    var header = document.querySelector(".casa-header");
+    var body = document.body;
+    var heroSection = document.querySelector(".hero-section");
+
+    if (heroSection) {
+
+        if (header) {
+            header.classList.add("header-transparent");
+        }
+
+        if (body) {
+            body.classList.add("home-body");
+        }
+
+        window.addEventListener("scroll", function () {
+            if (header) {
+                if (window.scrollY > 50) {
+                    header.classList.remove("header-transparent");
+                } else {
+                    header.classList.add("header-transparent");
+                }
+            }
+        });
+    }
 });
