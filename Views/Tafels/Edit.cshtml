@@ -1,0 +1,55 @@
+﻿@model Restaurant.ViewModels.TafelViewModel
+
+@{
+    ViewData["Title"] = "Tafel bewerken";
+}
+
+<h1 class="mt-4">Tafel bewerken</h1>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="TafelNummer" class="form-label">
+            Tafel nummer
+        </label>
+        <input asp-for="TafelNummer" class="form-control" />
+        <span asp-validation-for="TafelNummer" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AantalPersonen" class="form-label">
+            Aantal personen
+        </label>
+        <input asp-for="AantalPersonen" class="form-control" />
+        <span asp-validation-for="AantalPersonen" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MinAantalPersonen" class="form-label">
+            Minimum aantal personen
+        </label>
+        <input asp-for="MinAantalPersonen" class="form-control" />
+        <span asp-validation-for="MinAantalPersonen" class="text-danger"></span>
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="Actief" class="form-check-input" />
+        <label asp-for="Actief" class="form-check-label"></label>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="QrBarcode" class="form-label">
+            QR-code
+        </label>
+        <input asp-for="QrBarcode" class="form-control" />
+        <span asp-validation-for="QrBarcode" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Opslaan</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuleren</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

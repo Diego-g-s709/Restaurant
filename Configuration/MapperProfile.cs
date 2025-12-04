@@ -114,6 +114,8 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.Tafellijsten, opt => opt.Ignore())
                 .ForMember(dest => dest.Bestellingen, opt => opt.Ignore());
 
+            CreateMap<Tafel, TafelViewModel>().ReverseMap();
+
             // inchecken
 
             CreateMap<Reservatie, ReservatieCheckInViewModel>()

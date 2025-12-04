@@ -35,7 +35,6 @@
                 <div class="d-flex align-items-center">
                     <div class="collapse navbar-collapse me-4" id="navbarContent">
                         <ul class="navbar-nav gap-4">
-                            <li class="nav-item"><a class="nav-link casa-link" asp-controller="Home" asp-action="Index">Home</a></li>
                             <li class="nav-item"><a class="nav-link casa-link" asp-controller="Menu" asp-action="Index">Menu</a></li>
                             <li class="nav-item"><a class="nav-link casa-link" asp-controller="BestellingenOverzicht" asp-action="Index">Bestellingen</a></li>
                             <li class="nav-item"><a class="nav-link casa-link" asp-controller="Reservatie" asp-action="Index">Reservatie</a></li>
@@ -102,6 +101,19 @@
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
+                                                                 <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="Mails" asp-action="Index" style="color: var(--casa-green); font-family: var(--font-body);">
+                                            <i class="fas fa-envelope-open-text me-2"></i> Emails
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="Tafels" asp-action="Index" style="color: var(--casa-green); font-family: var(--font-body);">
+                                            <i class="fas fa-table"></i> Tafelbeheer
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+
                                 }
 
                                 @*  tafeltoewijzen Link (Alleen voor Eigenaar en zaalverantwoordelijke) *@
@@ -109,7 +121,7 @@
                                 {
                                     <li>
                                         <a class="dropdown-item fw-bold" asp-controller="TafelToewijzing" asp-action="ReservatieLijst" style="color: var(--tropica-accent);">
-                                            <i class="fas fa-users-cog me-2"></i> Tafel toewijzen
+                                            <i class="fas fa-chair"></i> Tafel toewijzen
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
@@ -207,7 +219,6 @@
                         </p>
                     </div>
                     <div class="col-md-6 text-center text-md-end">
-                        <a asp-controller="Home" asp-action="Privacy" class="text-white text-decoration-none me-3">Privacy</a>
                         <a asp-controller="Home" asp-action="Contact" class="text-white text-decoration-none">Contact</a>
                     </div>
                 </div>
