@@ -59,5 +59,13 @@
                 .OrderBy(t => t.TafelNummer)
                 .ToListAsync();
         }
+
+        public async Task<bool> TafelNummerBestaat(string tafelNummer, int? excludeId = null)
+        {
+            return await _context.Tafels
+                .AnyAsync(t =>
+                    t.TafelNummer == tafelNummer &&
+                    (excludeId == null || t.Id != excludeId));
+        }
     }
 }

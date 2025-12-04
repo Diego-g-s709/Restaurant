@@ -34,7 +34,7 @@ namespace Restaurant.Controllers
                         ProductNaam = productNaam,
                         Aantal = 1,
                         Prijs = prijs,
-                        ReservatieId = 16
+                        ReservatieId = 3
                     });
 
                 // Opslaan in session

@@ -1,7 +1,7 @@
 ﻿@model Restaurant.ViewModels.NieuweWalkInReservatieViewModel
 
 @{
-    ViewData["Title"] = "Walk-in Reservatie";
+    ViewData["Title"] = "Walk-in reservatie";
 }
 
 <!-- TempData messages -->
@@ -33,7 +33,7 @@
 
     <div class="card shadow-sm">
         <div class="card-header bg-warning text-dark">
-            <h4 class="mb-0"><i class="fas fa-walking"></i> Nieuwe Walk-in Reservatie</h4>
+            <h4 class="mb-0"><i class="fas fa-walking"></i> Nieuwe walk-in reservatie</h4>
             <small>Voor klanten die zonder reservatie binnenkomen</small>
         </div>
         <div class="card-body">
@@ -60,7 +60,7 @@
 
                         <hr />
 
-                        <h5 class="mb-3"><i class="fas fa-info-circle"></i> Reservatie Details</h5>
+                        <h5 class="mb-3"><i class="fas fa-info-circle"></i> Reservatie details</h5>
 
                         <div class="mb-3">
                             <label asp-for="Datum" class="form-label">Datum *</label>
@@ -81,7 +81,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="AantalPersonen" class="form-label">Aantal personen *</label>
+                            <label asp-for="AantalPersonen" class="form-label">Aantal personen</label>
                             <input asp-for="AantalPersonen" type="number" class="form-control" min="1" max="10" value="2" id="aantalPersonenInput" />
                             <span asp-validation-for="AantalPersonen" class="text-danger"></span>
                         </div>
@@ -100,7 +100,7 @@
 
                     <!-- Rechter kolom: Tafel selectie -->
                     <div class="col-md-6">
-                        <h5 class="mb-3"><i class="fas fa-chair"></i> Tafel Selectie</h5>
+                        <h5 class="mb-3"><i class="fas fa-chair"></i> Tafel selectie</h5>
 
                         @if (Model.BeschikbareTafels != null && Model.BeschikbareTafels.Any())
                         {
