@@ -1,0 +1,32 @@
+﻿
+@model IEnumerable<Restaurant.Models.Bestelling>
+
+   @* KLANT *@
+@{
+    ViewData["Title"] = "Mijn bestellingen";
+}
+
+<h1>Mijn bestellingen</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Aantal</th>
+            <th>Datum bestelling</th>
+            <th>Status</th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var b in Model)
+        {
+            <tr>
+                <td>@b.Product.Naam</td>
+                <td>@b.Aantal</td>
+                <td>@b.TijdstipBestelling</td>
+                <td>@b.Status?.Naam </td>
+            </tr>
+        }
+    </tbody>
+</table>

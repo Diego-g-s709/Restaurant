@@ -1,0 +1,26 @@
+﻿@model SendMailViewModel
+
+<h2 class="mt-3">📩 Mail verzenden</h2>
+
+<form asp-action="Send" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label class="form-label">Naar:</label>
+        <input asp-for="Ontvanger" class="form-control" />
+        <span asp-validation-for="Ontvanger" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Onderwerp:</label>
+        <input asp-for="Onderwerp" class="form-control" readonly />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Body:</label>
+        <textarea asp-for="Body" class="form-control" rows="5" readonly></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">📨 Verzenden</button>
+    <a asp-action="Index" class="btn btn-secondary">Terug</a>
+</form>

@@ -1,0 +1,134 @@
+﻿@model List<Restaurant.ViewModels.MijnReservatiesViewModel>
+
+@{
+    ViewData["Title"] = "Mijn reservaties";
+    var toekomstigeReservaties = Model.Where(r => r.IsToekomstig).ToList();
+    var verledenReservaties = Model.Where(r => r.IsVerleden).ToList();
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h1 class="m-0" style="font-family: var(--font-script); color: var(--casa-green); font-size: 4rem;">
+            Mijn reservaties
+        </h1>
+        <a asp-action="Create" class="btn-casa-gold">
+            <i class="fas fa-plus me-2"></i> Nieuwe reservatie
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4 rounded-3 shadow-sm">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 casa-card bg-white">
+            <i class="far fa-calendar-times fa-4x mb-3" style="color: #ccc;"></i>
+            <h3 class="mb-3" style="font-family: var(--font-body); color: var(--casa-green);">Nog geen reservaties</h3>
+            <p class="text-muted mb-4">U heeft nog geen tafel gereserveerd bij Casa Tapas.</p>
+            <a asp-action="Create" class="btn-casa-gold">
+                Reserveer nu een tafel
+            </a>
+        </div>
+    }
+    else
+    {
+        @if (toekomstigeReservaties.Any())
+        {
+            <h3 class="mb-4" style="font-family: var(--font-body); color: var(--casa-green); font-weight: 600; border-bottom: 2px solid var(--casa-gold); display: inline-block; padding-bottom: 5px;">
+                Aankomende bezoeken
+            </h3>
+
+            <div class="row g-4 mb-5">
+                @foreach (var reservatie in toekomstigeReservaties)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="casa-card h-100 border-0 shadow-sm position-relative overflow-hidden">
+                            <div style="height: 5px; background-color: var(--casa-gold); width: 100%;"></div>
+
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h5 class="card-title fw-bold text-dark mb-0">
+                                        @reservatie.Datum.ToString("dd MMMM")
+                                    </h5>
+                                    <span class="badge rounded-pill bg-success fw-normal px-3">@reservatie.StatusBadge</span>
+                                </div>
+
+                                <h6 class="text-muted mb-4" style="font-size: 0.9rem;">@reservatie.Datum.ToString("dddd, yyyy")</h6>
+
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2 d-flex align-items-center text-dark">
+                                        <i class="far fa-clock me-3" style="color: var(--casa-green); width: 20px;"></i>
+                                        @reservatie.TijdslotNaam
+                                    </li>
+                                    <li class="mb-2 d-flex align-items-center text-dark">
+                                        <i class="fas fa-user-friends me-3" style="color: var(--casa-green); width: 20px;"></i>
+                                        @reservatie.AantalPersonen personen
+                                    </li>
+                                    <li class="d-flex align-items-center text-dark">
+                                        <i class="fas fa-hashtag me-3" style="color: var(--casa-green); width: 20px;"></i>
+                                        #@reservatie.ReservatieId
+                                    </li>
+                                </ul>
+
+                                @if (!string.IsNullOrEmpty(reservatie.Opmerking))
+                                {
+                                    <div class="mt-3 pt-3 border-top">
+                                        <small class="text-muted d-block fst-italic">
+                                            <i class="far fa-comment-dots me-1"></i> "@reservatie.Opmerking"
+                                        </small>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (verledenReservaties.Any())
+        {
+            <h3 class="mb-4 mt-5" style="font-family: var(--font-body); color: #666; font-weight: 600;">
+                Geschiedenis
+            </h3>
+
+            <div class="casa-card">
+                <table class="table mb-0 casa-table">
+                    <thead class="casa-table-header" style="background-color: #666;">
+                        <tr>
+                            <th>Datum</th>
+                            <th>Tijd</th>
+                            <th>Personen</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var reservatie in verledenReservaties.Take(10))
+                        {
+                            <tr>
+                                <td class="fw-bold text-dark">@reservatie.Datum.ToString("dd/MM/yyyy")</td>
+                                <td>@reservatie.TijdslotNaam</td>
+                                <td>@reservatie.AantalPersonen</td>
+                                <td>
+                                    <span class="badge bg-secondary rounded-pill fw-normal px-3">Afgerond</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (verledenReservaties.Count > 10)
+            {
+                <p class="text-muted text-center mt-3 small">
+                    Alleen de laatste 10 bezoeken worden getoond.
+                </p>
+            }
+        }
+    }
+</div>

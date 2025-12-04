@@ -1,0 +1,117 @@
+﻿@model IEnumerable<Restaurant.ViewModels.BestellingenViewModel.BestellingGroepViewModel>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<Restaurant.Models.CustomUser> UserManager
+
+@{
+    ViewData["Title"] = "Overzicht Bestellingen";
+
+    var user = await UserManager.GetUserAsync(User);
+    var roles = await UserManager.GetRolesAsync(user);
+    bool isKokOfEigenaarOfOber = roles.Contains("Kok") || roles.Contains("Eigenaar") || roles.Contains("Ober");
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@{
+    var vandaag = DateTime.Today;
+
+    // Alleen bestellingen van vandaag
+    var vandaagGroepen = Model
+        .Where(g => g.Bestellingen.Any(b => b.TijdstipBestelling.HasValue && b.TijdstipBestelling.Value.Date == vandaag))
+        .ToList();
+
+    // Splitsen op status
+    var status1Groepen = vandaagGroepen
+        .Where(g => g.Bestellingen.OrderByDescending(b => b.Id).First().StatusId == 1)
+        .ToList();
+
+    var status2Groepen = vandaagGroepen
+        .Where(g => g.Bestellingen.OrderByDescending(b => b.Id).First().StatusId == 2)
+        .ToList();
+}
+
+
+<h2>Bestellingen – In Behandeling</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            @if (isKokOfEigenaarOfOber)
+            {
+                <th>Klant</th>
+            }
+            <th>Product</th>
+            <th>Aantal</th>
+            <th>Status</th>
+            <th>Tijdstip</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var g in status1Groepen)
+        {
+            var eerste = g.Bestellingen.FirstOrDefault();
+            var laatste = g.Bestellingen.OrderByDescending(x => x.Id).First();
+
+            <tr>
+                @if (isKokOfEigenaarOfOber)
+                {
+                    <td>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</td>
+                }
+                <td>@g.ProductNaam</td>
+                <td>@g.Aantal</td>
+                <td>
+                    <form asp-action="UpdateStatus" method="post" style="display:inline;">
+                        <input type="hidden" name="bestellingId" value="@laatste.Id" />
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            @laatste.Status?.Naam
+                        </button>
+                    </form>
+                </td>
+                <td>@laatste.TijdstipBestelling</td>
+            </tr>
+        }
+
+    </tbody>
+</table>
+<h2>Bestellingen - Afgehandeld</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            @if (isKokOfEigenaarOfOber)
+            {
+                <th>Klant</th>
+            }
+            <th>Product</th>
+            <th>Aantal</th>
+            <th>Status</th>
+            <th>Tijdstip</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var g in status2Groepen)
+        {
+            var eerste = g.Bestellingen.FirstOrDefault();
+            var laatste = g.Bestellingen.OrderByDescending(x => x.Id).First();
+
+            <tr>
+                @if (isKokOfEigenaarOfOber)
+                {
+                    <td>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</td>
+                }
+                <td>@g.ProductNaam</td>
+                <td>@g.Aantal</td>
+                <td>
+                    <form asp-action="UpdateStatus" method="post" style="display:inline;">
+                        <input type="hidden" name="bestellingId" value="@laatste.Id" />
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            @laatste.Status?.Naam
+                        </button>
+                    </form>
+                </td>
+                <td>@laatste.TijdstipBestelling</td>
+            </tr>
+        }
+
+    </tbody>
+</table>
+
+

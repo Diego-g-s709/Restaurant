@@ -1,0 +1,17 @@
+﻿@model MailViewModel
+
+<h2 class="mt-3 text-danger">Verwijderen bevestigen</h2>
+
+<p>Ben je zeker dat je deze mailtemplate wil verwijderen?</p>
+
+<div class="card p-3 shadow-sm">
+    <strong>Naam:</strong> @Model.Naam <br />
+    <strong>Onderwerp:</strong> @Model.Onderwerp <br />
+</div>
+
+<form method="post" asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger mt-3">Ja, verwijder</button>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Annuleren</a>
+</form>

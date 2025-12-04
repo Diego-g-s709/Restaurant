@@ -1,0 +1,69 @@
+﻿
+@model IEnumerable<Restaurant.Models.Bestelling>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<Restaurant.Models.CustomUser> UserManager
+
+@{
+    ViewData["Title"] = "Overzicht Bestellingen - Zaalverantwoordelijke";
+
+    decimal totaal = 0m; // totaalbedrag van alle bestellingen
+
+    // Optioneel: gebruiker ophalen als je iets wil tonen
+    var user = await UserManager.GetUserAsync(User);
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Geen bestellingen gevonden voor deze reservatie.
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <strong>Overzicht van klant @user.Voornaam @user.Achternaam</strong>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Aantal</th>
+                <th>Prijs per stuk</th>
+                <th>Subtotaal</th>
+                <th>Status</th>
+                <th>Tijdstip bestelling</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model)
+            {
+                var prijs = b.Product.PrijsProducten
+                .OrderByDescending(pp => pp.DatumVanaf)
+                .FirstOrDefault()?.Prijs ?? 0m;
+
+                var subtotaal = prijs * b.Aantal;
+                totaal += subtotaal;
+
+                <tr>
+                    <td>@b.Product.Naam</td>
+                    <td>@b.Aantal</td>
+                    <td>€@prijs.ToString("0.00")</td>
+                    <td>€@subtotaal.ToString("0.00")</td>
+                    <td>@b.Status?.Naam</td>
+                    <td>@b.TijdstipBestelling?.ToString("g")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="3">Totaal</th>
+                <th>€@totaal.ToString("0.00")</th>
+                <th colspan="2"></th>
+            </tr>
+        </tfoot>
+    </table>
+}
+

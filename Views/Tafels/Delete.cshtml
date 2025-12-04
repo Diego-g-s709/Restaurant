@@ -1,0 +1,27 @@
+﻿@model Restaurant.ViewModels.TafelViewModel
+
+@{
+    ViewData["Title"] = "Tafel verwijderen";
+}
+
+<h1 class="mt-4 text-danger">Tafel verwijderen</h1>
+
+<div class="alert alert-warning mt-3">
+    <strong>Weet je zeker dat je deze tafel wil verwijderen?</strong><br />
+    Dit kan gevolgen hebben als er lopende reservaties of bestellingen zijn.
+</div>
+
+<div class="mb-3">
+    <strong>Tafelnummer:</strong> @Model.TafelNummer<br />
+    <strong>Personen:</strong> @Model.AantalPersonen<br />
+    <strong>Min Personen:</strong> @Model.MinAantalPersonen<br />
+    <strong>Actief:</strong> @(Model.Actief ? "Ja" : "Nee")<br />
+</div>
+
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="Id" />
+
+
+    <a asp-action="Index" class="btn btn-secondary">Annuleren</a>
+</form>
+

@@ -1,0 +1,46 @@
+﻿@model Restaurant.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    ViewData["HideFooter"] = true;
+}
+
+<div class="split-screen-container">
+    <div class="login-left"></div>
+
+    <div class="login-right">
+        <div class="login-form-wrapper">
+
+            <h1 class="login-header-title">Login</h1>
+
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3 text-center small"></div>
+
+                <div class="mb-2">
+                    <label asp-for="Email" class="casa-label">E-mailadres*</label>
+                    <input asp-for="Email" class="casa-input" placeholder="Je email..." />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Wachtwoord" class="casa-label">Wachtwoord*</label>
+                    <input asp-for="Wachtwoord" class="casa-input" placeholder="Je wachtwoord..." type="password" />
+                    <span asp-validation-for="Wachtwoord" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn-casa-login">LOGIN</button>
+
+                <div class="casa-text-bottom">
+                    Nog geen account? <a asp-action="Register" class="link-gold">Registreer nu!</a>
+                    <a asp-action="ForgotPassword" class="link-sub mt-2">Wachtwoord vergeten? Klik hier!</a>
+                </div>
+
+                <input type="hidden" asp-for="RememberMe" value="true" />
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,63 @@
+﻿@model Restaurant.ViewModels.EditMedewerkerViewModel
+@{
+    ViewData["Title"] = "Bewerken";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow-sm border-0 rounded-4" style="background-color: white;">
+                <div class="card-body p-5">
+
+                    <h2 class="text-center mb-4" style="font-family: var(--font-script); color: var(--casa-green); font-size: 3rem;">Gegevens bewerken</h2>
+
+                    <form asp-action="EditMedewerker" method="post">
+                        <div asp-validation-summary="All" class="text-danger mb-4 text-center small"></div>
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-3">
+                            <label asp-for="Voornaam" class="casa-label">Voornaam</label>
+                            <input asp-for="Voornaam" class="casa-input" />
+                            <span asp-validation-for="Voornaam" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Achternaam" class="casa-label">Achternaam</label>
+                            <input asp-for="Achternaam" class="casa-input" />
+                            <span asp-validation-for="Achternaam" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="casa-label">Email</label>
+                            <input asp-for="Email" class="casa-input" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Gemeente" class="casa-label">Gemeente</label>
+                            <input asp-for="Gemeente" class="casa-input" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="RolId" class="casa-label">Functie / Rol</label>
+                            <select asp-for="RolId" class="casa-input" asp-items="Model.RollenLijst" style="padding: 10px 0;"></select>
+                            <span asp-validation-for="RolId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-5">
+                            <a asp-action="PersoneelIndex" class="btn btn-secondary rounded-pill px-4 py-2 fw-bold text-uppercase" style="font-size: 0.9rem;">Annuleren</a>
+                            <button type="submit" class="btn btn-casa-login mt-0" style="width: auto; min-width: 150px;">Opslaan</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
