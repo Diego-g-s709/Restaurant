@@ -70,5 +70,10 @@
         {
             return _context.Reservaties;
         }
+
+        public async Task<Reservatie> GetByKlantIdReservatie(string klantId)
+        {
+            return await _context.Reservaties.FirstOrDefaultAsync(r => r.KlantId == klantId && r.IsAanwezig == true);
+        }
     }
 }

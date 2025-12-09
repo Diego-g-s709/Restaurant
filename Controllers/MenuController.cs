@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using Restaurant.Extensions;
 
 namespace Restaurant.Controllers
@@ -20,7 +21,8 @@ namespace Restaurant.Controllers
             // 1️⃣ Laad cart uit session
             var cart = HttpContext.Session.GetObject<List<BestellingViewModel>>(CartSessionKey)
                        ?? new List<BestellingViewModel>();
-
+            var klantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            Reservatie reservate = await _context.Reservaties.GetByKlantIdReservatie(klantId);
             // 2️⃣ Voeg product toe als productId > 0
             if (productId > 0 && !string.IsNullOrEmpty(productNaam) && prijs > 0)
             {
@@ -34,7 +36,7 @@ namespace Restaurant.Controllers
                         ProductNaam = productNaam,
                         Aantal = 1,
                         Prijs = prijs,
-                        ReservatieId = 3
+                        ReservatieId = reservate.Id
                     });
 
                 // Opslaan in session
