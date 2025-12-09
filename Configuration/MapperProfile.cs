@@ -137,6 +137,20 @@ namespace Restaurant.Configuration
                     .OrderByDescending(pp => pp.DatumVanaf)
                     .Select(pp => (decimal?)pp.Prijs)
                     .FirstOrDefault()));
+
+            // categorie
+            CreateMap<Categorie, CategorieViewModel>()
+            .ForMember(dest => dest.TypeNaam, opt => opt.MapFrom(src => src.Type.Naam))
+             .ForMember(dest => dest.AantalProducten, opt => opt.MapFrom(src => src.Producten.Count(p => p.Actief)));
+
+            CreateMap<CategorieViewModel, Categorie>();
+
+            CreateMap<Categorie, CategorieCreateEditViewModel>()
+                .ForMember(dest => dest.BeschikbareTypes, opt => opt.Ignore());
+
+            CreateMap<CategorieCreateEditViewModel, Categorie>()
+                .ForMember(dest => dest.Type, opt => opt.Ignore())
+                .ForMember(dest => dest.Producten, opt => opt.Ignore());
         }
     }
 }
