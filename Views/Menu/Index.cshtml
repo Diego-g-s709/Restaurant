@@ -11,35 +11,6 @@
     <h1 class="hero-title">Menu</h1>
 </div>
 
-@* Meldingen *@
-@if (!canOrder && User.Identity.IsAuthenticated)
-{
-    <div class="alert alert-warning" style="max-width: 800px; margin: 20px auto;">
-        <i class="fas fa-exclamation-triangle"></i>
-        Je moet eerst een reservatie hebben en ingecheckt zijn om te kunnen bestellen.
-    </div>
-}
-else if (!User.Identity.IsAuthenticated)
-{
-    <div class="alert alert-info" style="max-width: 800px; margin: 20px auto;">
-        <i class="fas fa-info-circle"></i>
-        <a asp-controller="Account" asp-action="Login">Log in</a> om te kunnen bestellen.
-    </div>
-}
-
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger" style="max-width: 800px; margin: 20px auto;">
-        @TempData["ErrorMessage"]
-    </div>
-}
-
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success" style="max-width: 800px; margin: 20px auto;">
-        @TempData["SuccessMessage"]
-    </div>
-}
 
 <form method="get" class="mb-3">
     <select id="TypeId" name="TypeId" class="form-select" style="width:250px; margin-left:20px;" onchange="this.form.submit()">
