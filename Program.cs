@@ -1,9 +1,13 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Restaurant.Data.UnitOfWork;
 using Restaurant.Configuration;
 using Restaurant.Services;
+using Restaurant.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 1. Services toevoegen aan de container
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -36,16 +40,30 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 // Winkelmandje / Session
-builder.Services.AddDistributedMemoryCache(); // session heeft een cache nodig
+builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromHours(1); // hoe lang de session bewaard blijft
+    options.IdleTimeout = TimeSpan.FromHours(1);
     options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true; // verplicht voor GDPR
+    options.Cookie.IsEssential = true;
 });
 
-
 var app = builder.Build();
+
+var defaultCulture = new Microsoft.AspNetCore.Localization.RequestCulture("nl-BE");
+var supportedCultures = new[]
+{
+    new System.Globalization.CultureInfo("nl-BE"),
+    new System.Globalization.CultureInfo("nl-NL")
+};
+
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = defaultCulture,
+    SupportedCultures = supportedCultures,
+    SupportedUICultures = supportedCultures
+});
+
 app.UseSession();
 
 if (!app.Environment.IsDevelopment())
