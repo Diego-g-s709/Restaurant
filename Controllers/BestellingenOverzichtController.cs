@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Restaurant.ViewModels.BestellingenViewModel;
 
 namespace Restaurant.Controllers
@@ -24,7 +26,9 @@ namespace Restaurant.Controllers
             //
             // KLANT
             //
-            if (roles.Contains("Klant"))
+            if (roles.Contains("Klant")
+                //|| roles.Contains("Eigenaar")
+                )
             {
                 var bestellingenKlant = await _unitOfWork.BestellingenRepository
                     .GetByKlantIdIncludingProductAndStatusAsync(user.Id);
@@ -36,7 +40,7 @@ namespace Restaurant.Controllers
             // KOK / OBER / EIGENAAR
             //
             if (roles.Contains("Kok") || roles.Contains("Ober")
-                //|| roles.Contains("Eigenaar")
+                || roles.Contains("Eigenaar")
                 )
             {
                 var allBestellingen = await _unitOfWork.BestellingenRepository
@@ -92,14 +96,17 @@ namespace Restaurant.Controllers
             // ZAALVERANTWOORDELIJKE
             //
             if (roles.Contains("Zaalverantwoordelijke")
-                || roles.Contains("Eigenaar")
+                //|| roles.Contains("Eigenaar")
                 )
             {
+                var klantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                Reservatie reservate = await _unitOfWork.Reservaties.GetByKlantIdReservatie(klantId);
+
                 var allBestellingen = await _unitOfWork.BestellingenRepository
                     .GetAllIncludingProductAndStatusAsync();
 
                 var bestellingenZaal = allBestellingen
-                    .Where(b => b.ReservatieId == 3)
+                    .Where(b => b.ReservatieId == reservate.Id)
                     .OrderBy(b => b.Product.Naam);
 
                 return View("BestellingenOverzicht_Zaalverantwoordelijke", bestellingenZaal);

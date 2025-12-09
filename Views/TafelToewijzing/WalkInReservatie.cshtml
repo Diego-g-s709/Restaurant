@@ -1,0 +1,388 @@
+﻿@model Restaurant.ViewModels.NieuweWalkInReservatieViewModel
+
+@{
+    ViewData["Title"] = "Walk-in reservatie";
+}
+
+<!-- TempData messages -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Rest van je view... -->
+<div class="container-fluid mt-4">
+    <div class="row mb-3">
+        <div class="col">
+            <a asp-action="ReservatieLijst" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Terug naar overzicht
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+            <h4 class="mb-0"><i class="fas fa-walking"></i> Nieuwe walk-in reservatie</h4>
+            <small>Voor klanten die zonder reservatie binnenkomen</small>
+        </div>
+        <div class="card-body">
+            <form asp-action="WalkInReservatie" method="post" id="walkInForm">
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <!-- Linker kolom: Klantgegevens -->
+                    <div class="col-md-6">
+                        <h5 class="mb-3"><i class="fas fa-user"></i> Klantgegevens</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="KlantNaam" class="form-label">Naam *</label>
+                            <input asp-for="KlantNaam" class="form-control" placeholder="Voor- en achternaam" />
+                            <span asp-validation-for="KlantNaam" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="KlantEmail" class="form-label">Email</label>
+                            <input asp-for="KlantEmail" class="form-control" placeholder="email@voorbeeld.com" />
+                            <span asp-validation-for="KlantEmail" class="text-danger"></span>
+                        </div>
+
+
+                        <hr />
+
+                        <h5 class="mb-3"><i class="fas fa-info-circle"></i> Reservatie details</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="Datum" class="form-label">Datum *</label>
+                            <input asp-for="Datum" type="date" class="form-control" id="datumInput" />
+                            <span asp-validation-for="Datum" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="TijdslotId" class="form-label">Tijdslot *</label>
+                            <select asp-for="TijdslotId" class="form-select" id="tijdslotSelect">
+                                <option value="">-- Selecteer tijdslot --</option>
+                                @foreach (var tijdslot in Model.Tijdsloten)
+                                {
+                                    <option value="@tijdslot.Id">@tijdslot.Naam</option>
+                                }
+                            </select>
+                            <span asp-validation-for="TijdslotId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="AantalPersonen" class="form-label">Aantal personen</label>
+                            <input asp-for="AantalPersonen" type="number" class="form-control" min="1" max="10" value="2" id="aantalPersonenInput" />
+                            <span asp-validation-for="AantalPersonen" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Opmerking" class="form-label">Opmerking</label>
+                            <textarea asp-for="Opmerking" class="form-control" rows="3" placeholder="Eventuele opmerkingen..."></textarea>
+                            <span asp-validation-for="Opmerking" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong><i class="fas fa-info-circle"></i> Let op:</strong><br />
+                            Selecteer eerst datum en tijdslot om beschikbare tafels te zien.
+                        </div>
+                    </div>
+
+                    <!-- Rechter kolom: Tafel selectie -->
+                    <div class="col-md-6">
+                        <h5 class="mb-3"><i class="fas fa-chair"></i> Tafel selectie</h5>
+
+                        @if (Model.BeschikbareTafels != null && Model.BeschikbareTafels.Any())
+                        {
+                            <!-- Selectie info -->
+                            <div id="selectieInfo" class="alert alert-warning mb-3">
+                                <strong><i class="fas fa-check-square"></i> Geselecteerd:</strong><br />
+                                <span id="aantalGeselecteerd">0</span> tafel(s)<br />
+                                <strong>Capaciteit:</strong> <span id="totaleCapaciteit">0</span> personen
+                                <div id="capaciteitWaarschuwing" class="mt-2" style="display: none;">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span class="text-danger">Onvoldoende capaciteit!</span>
+                                </div>
+                            </div>
+
+                            <!-- Tafel grid -->
+                            <div class="row g-2" id="tafelGrid">
+                                @foreach (var tafel in Model.BeschikbareTafels.OrderBy(t => t.Nummer))
+                                {
+                                    <div class="col-md-4 col-sm-6 col-6">
+                                        <div class="tafel-card @tafel.StatusClass"
+                                             data-tafel-id="@tafel.Id"
+                                             data-capaciteit="@tafel.Capaciteit"
+                                             data-beschikbaar="@tafel.IsBeschikbaar.ToString().ToLower()"
+                                             onclick="toggleTafel(this)">
+                                            <div class="tafel-nummer">
+                                                <i class="fas fa-chair"></i> @tafel.Nummer
+                                            </div>
+                                            <div class="tafel-capaciteit">
+                                                <i class="fas fa-users"></i> @tafel.Capaciteit pers.
+                                            </div>
+                                            <div class="tafel-status">
+                                                @tafel.TafelStatus
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <!-- Legende -->
+                            <div class="mt-3">
+                                <small>
+                                    <span class="tafel-box available me-1"></span> Beschikbaar
+                                    <span class="tafel-box reserved ms-2 me-1"></span> Gereserveerd
+                                    <span class="tafel-box selected ms-2 me-1"></span> Geselecteerd
+                                </small>
+                            </div>
+
+                            <!-- Hidden inputs voor tafel IDs -->
+                            <div id="tafelIdsContainer"></div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                Selecteer een datum en tijdslot om beschikbare tafels te laden.
+                                <button type="button" class="btn btn-sm btn-primary mt-2" onclick="laadTafels()">
+                                    <i class="fas fa-sync"></i> Laad tafels
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="row">
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                            <i class="fas fa-check"></i> Reservatie aanmaken en inchecken
+                        </button>
+                        <a asp-action="ReservatieLijst" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times"></i> Annuleren
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        let geselecteerdeTafels = new Set();
+        const aantalPersonenInput = document.getElementById('aantalPersonenInput');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSelectie();
+        });
+
+        async function laadTafels() {
+            const datum = document.getElementById('datumInput').value;
+            const tijdslotId = document.getElementById('tijdslotSelect').value;
+
+            if (!datum || !tijdslotId) {
+                alert('Selecteer eerst een datum en tijdslot');
+                return;
+            }
+
+            // Toon loading indicator
+            const tafelGrid = document.getElementById('tafelGrid');
+            const infoAlert = document.querySelector('.col-md-6:last-child .alert-info');
+
+            if (tafelGrid) {
+                tafelGrid.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Tafels laden...</p></div>';
+            } else if (infoAlert) {
+                infoAlert.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Tafels laden...';
+            }
+
+            try {
+                // Haal tafels op via AJAX
+                const response = await fetch(`@Url.Action("GetBeschikbareTafels")?datum=${datum}&tijdslotId=${tijdslotId}`);
+                const tafels = await response.json();
+
+                // Render tafels
+                renderTafels(tafels);
+            } catch (error) {
+                console.error('Fout bij laden van tafels:', error);
+                alert('Er is een fout opgetreden bij het laden van de tafels');
+            }
+        }
+
+        function renderTafels(tafels) {
+            const container = document.querySelector('.col-md-6:last-child');
+
+            if (!tafels || tafels.length === 0) {
+                const alertDiv = container.querySelector('.alert-info');
+                if (alertDiv) {
+                    alertDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Geen tafels beschikbaar voor deze datum en tijdslot.';
+                }
+                return;
+            }
+
+            // Verwijder alert en voeg selectie info toe
+            const alertInfo = container.querySelector('.alert-info');
+            if (alertInfo && !document.getElementById('selectieInfo')) {
+                alertInfo.outerHTML = `
+                    <div id="selectieInfo" class="alert alert-warning mb-3">
+                        <strong><i class="fas fa-check-square"></i> Geselecteerd:</strong><br />
+                        <span id="aantalGeselecteerd">0</span> tafel(s)<br />
+                        <strong>Capaciteit:</strong> <span id="totaleCapaciteit">0</span> personen
+                        <div id="capaciteitWaarschuwing" class="mt-2" style="display: none;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="text-danger">Onvoldoende capaciteit!</span>
+                        </div>
+                    </div>
+                    <div class="row g-2" id="tafelGrid"></div>
+                    <div class="mt-3">
+                        <small>
+                            <span class="tafel-box available me-1"></span> Beschikbaar
+                            <span class="tafel-box reserved ms-2 me-1"></span> Gereserveerd
+                            <span class="tafel-box selected ms-2 me-1"></span> Geselecteerd
+                        </small>
+                    </div>
+                    <div id="tafelIdsContainer"></div>
+                `;
+            }
+
+            const tafelGrid = document.getElementById('tafelGrid');
+            tafelGrid.innerHTML = '';
+
+            tafels.sort((a, b) => a.nummer.localeCompare(b.nummer));
+
+            tafels.forEach(tafel => {
+                const col = document.createElement('div');
+                col.className = 'col-md-4 col-sm-6 col-6';
+
+                col.innerHTML = `
+                    <div class="tafel-card ${tafel.statusClass}"
+                         data-tafel-id="${tafel.id}"
+                         data-capaciteit="${tafel.capaciteit}"
+                         data-beschikbaar="${tafel.isBeschikbaar}"
+                         onclick="toggleTafel(this)">
+                        <div class="tafel-nummer">
+                            <i class="fas fa-chair"></i> ${tafel.nummer}
+                        </div>
+                        <div class="tafel-capaciteit">
+                            <i class="fas fa-users"></i> ${tafel.capaciteit} pers.
+                        </div>
+                        <div class="tafel-status">
+                            ${tafel.tafelStatus}
+                        </div>
+                    </div>
+                `;
+
+                tafelGrid.appendChild(col);
+            });
+
+            // Reset selectie
+            geselecteerdeTafels.clear();
+            updateSelectie();
+        }
+
+        function toggleTafel(element) {
+            const tafelId = parseInt(element.dataset.tafelId);
+            const isBeschikbaar = element.dataset.beschikbaar === 'true';
+
+            if (!isBeschikbaar) {
+                return;
+            }
+
+            if (geselecteerdeTafels.has(tafelId)) {
+                geselecteerdeTafels.delete(tafelId);
+                element.classList.remove('selected');
+                const checkIcon = element.querySelector('.tafel-check');
+                if (checkIcon) {
+                    checkIcon.remove();
+                }
+            } else {
+                geselecteerdeTafels.add(tafelId);
+                element.classList.add('selected');
+
+                const checkDiv = document.createElement('div');
+                checkDiv.className = 'tafel-check';
+                checkDiv.innerHTML = '<i class="fas fa-check-circle"></i>';
+                element.appendChild(checkDiv);
+            }
+
+            updateSelectie();
+        }
+
+        function updateSelectie() {
+            let totaleCapaciteit = 0;
+            document.querySelectorAll('.tafel-card.selected').forEach(card => {
+                totaleCapaciteit += parseInt(card.dataset.capaciteit);
+            });
+
+            const aantalElement = document.getElementById('aantalGeselecteerd');
+            const capaciteitElement = document.getElementById('totaleCapaciteit');
+
+            if (aantalElement && capaciteitElement) {
+                aantalElement.textContent = geselecteerdeTafels.size;
+                capaciteitElement.textContent = totaleCapaciteit;
+
+                const aantalPersonen = parseInt(aantalPersonenInput?.value || 0);
+                const waarschuwing = document.getElementById('capaciteitWaarschuwing');
+
+                if (waarschuwing) {
+                    if (geselecteerdeTafels.size > 0 && totaleCapaciteit < aantalPersonen) {
+                        waarschuwing.style.display = 'block';
+                    } else {
+                        waarschuwing.style.display = 'none';
+                    }
+                }
+            }
+
+            updateHiddenInputs();
+        }
+
+        function updateHiddenInputs() {
+            const container = document.getElementById('tafelIdsContainer');
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            geselecteerdeTafels.forEach(tafelId => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'TafelIds';
+                input.value = tafelId;
+                container.appendChild(input);
+            });
+        }
+
+        // Update waarschuwing wanneer aantal personen wijzigt
+        if (aantalPersonenInput) {
+            aantalPersonenInput.addEventListener('input', updateSelectie);
+        }
+
+        // Auto-load tafels wanneer tijdslot wijzigt
+        const tijdslotSelect = document.getElementById('tijdslotSelect');
+        if (tijdslotSelect) {
+            tijdslotSelect.addEventListener('change', function() {
+                if (this.value) {
+                    laadTafels();
+                }
+            });
+        }
+    </script>
+}
+
+
