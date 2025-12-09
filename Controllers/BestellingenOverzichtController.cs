@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Restaurant.ViewModels.BestellingenViewModel;
 
 namespace Restaurant.Controllers
@@ -97,11 +99,14 @@ namespace Restaurant.Controllers
                 //|| roles.Contains("Eigenaar")
                 )
             {
+                var klantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                Reservatie reservate = await _unitOfWork.Reservaties.GetByKlantIdReservatie(klantId);
+
                 var allBestellingen = await _unitOfWork.BestellingenRepository
                     .GetAllIncludingProductAndStatusAsync();
 
                 var bestellingenZaal = allBestellingen
-                    .Where(b => b.ReservatieId == 3)
+                    .Where(b => b.ReservatieId == reservate.Id)
                     .OrderBy(b => b.Product.Naam);
 
                 return View("BestellingenOverzicht_Zaalverantwoordelijke", bestellingenZaal);
