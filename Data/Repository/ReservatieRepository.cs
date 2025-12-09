@@ -1,4 +1,11 @@
-﻿namespace Restaurant.Data.Repository
+﻿using Microsoft.EntityFrameworkCore;
+using Restaurant.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Restaurant.Data.Repository
 {
     public class ReservatieRepository : GenericRepository<Reservatie>, IReservatieRepository
     {
@@ -7,6 +14,22 @@
         public ReservatieRepository(RestaurantContext context) : base(context)
         {
             _context = context;
+        }
+
+        public async Task<List<Reservatie>> GetAllWithDetailsAsync(DateTime? datum)
+        {
+            var query = _context.Reservaties
+                .Include(r => r.CustomUser)
+                .Include(r => r.Tijdslot)
+                .AsQueryable();
+
+            if (datum.HasValue)
+            {
+                var zoekDatum = datum.Value.Date;
+                query = query.Where(r => r.Datum.HasValue && r.Datum.Value.Date == zoekDatum);
+            }
+
+            return await query.OrderBy(r => r.Datum).ThenBy(r => r.TijdSlotId).ToListAsync();
         }
 
         public async Task<int> GetTotaalGereserveerdPersonenAsync(DateTime datum, int tijdslotId)
@@ -25,8 +48,6 @@
                 .ToListAsync();
         }
 
-        // ReservatieRepository.cs (voeg deze methodes toe)
-
         public async Task<List<Reservatie>> GetReservatiesByDatumEnTijdslotAsync(DateTime datum, int tijdslotId)
         {
             return await _context.Reservaties
@@ -37,7 +58,6 @@
                 .Where(r => r.Datum == datum.Date && r.TijdSlotId == tijdslotId)
                 .OrderBy(r => r.CustomUser.Voornaam)
                      .ThenBy(r => r.CustomUser.Achternaam)
-
                 .ToListAsync();
         }
 
@@ -62,7 +82,6 @@
                          && !r.Tafellijsten.Any())
                 .OrderBy(r => r.CustomUser.Voornaam)
                     .ThenBy(r => r.CustomUser.Achternaam)
-
                 .ToListAsync();
         }
 
