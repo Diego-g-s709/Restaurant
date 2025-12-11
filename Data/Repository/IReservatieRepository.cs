@@ -1,4 +1,10 @@
-﻿namespace Restaurant.Data.Repository
+﻿using Restaurant.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Restaurant.Data.Repository
 {
     public interface IReservatieRepository : IGenericRepository<Reservatie>
     {
@@ -6,7 +12,7 @@
 
         Task<List<Reservatie>> GetReservatiesByKlantIdAsync(string klantId);
 
-        IQueryable<Reservatie> Query();
+        Task<List<Reservatie>> GetAllWithDetailsAsync(DateTime? datum);
 
         Task<List<Reservatie>> GetReservatiesByDatumEnTijdslotAsync(DateTime datum, int tijdslotId);
 
@@ -15,5 +21,7 @@
         Task<List<Reservatie>> GetReservatiesZonderTafelAsync(DateTime datum, int tijdslotId);
 
         Task<Reservatie> GetByKlantIdReservatie(string klantId);
+
+        IQueryable<Reservatie> Query();
     }
 }
