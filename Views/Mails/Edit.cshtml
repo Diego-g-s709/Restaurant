@@ -4,32 +4,53 @@
     ViewData["Title"] = "Template bewerken";
 }
 
-<h2 class="mb-4">@ViewData["Title"]</h2>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="casa-card shadow-lg border-0 overflow-hidden">
 
-<form asp-action="Edit" method="post">
-    <input type="hidden" asp-for="Id" />
+                <div class="casa-table-header p-4 text-center">
+                    <h2 class="mb-1 text-white" style="font-family: var(--font-script); font-size: 3rem;">
+                        Template Bewerken
+                    </h2>
+                </div>
 
-    <div class="mb-3">
-        <label asp-for="Naam" class="form-label"></label>
-        <input asp-for="Naam" class="form-control" />
-        <span asp-validation-for="Naam" class="text-danger"></span>
+                <div class="card-body p-5 bg-white">
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-4">
+                            <label asp-for="Naam" class="casa-label">Naam</label>
+                            <input asp-for="Naam" class="casa-input" />
+                            <span asp-validation-for="Naam" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Onderwerp" class="casa-label">Onderwerp</label>
+                            <input asp-for="Onderwerp" class="casa-input" />
+                            <span asp-validation-for="Onderwerp" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Body" class="casa-label">Inhoud</label>
+                            <textarea asp-for="Body" class="casa-input" rows="8"></textarea>
+                            <span asp-validation-for="Body" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid gap-3 pt-3">
+                            <button type="submit" class="btn-casa-gold py-3">
+                                <i class="fas fa-save me-2"></i> WIJZIGINGEN OPSLAAN
+                            </button>
+                            <a asp-action="Index" class="btn btn-link text-muted text-decoration-none text-center">
+                                Terug naar overzicht
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
-
-    <div class="mb-3">
-        <label asp-for="Onderwerp" class="form-label"></label>
-        <input asp-for="Onderwerp" class="form-control" />
-        <span asp-validation-for="Onderwerp" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Body" class="form-label"></label>
-        <textarea asp-for="Body" class="form-control" rows="8"></textarea>
-        <span asp-validation-for="Body" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Opslaan</button>
-    <a asp-action="Index" class="btn btn-secondary">Terug</a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
