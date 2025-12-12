@@ -1,0 +1,73 @@
+﻿@model IEnumerable<Restaurant.Models.Reservatie>
+
+<h2>Reservaties van vandaag</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Er zijn vandaag geen reservaties.
+    </div>
+}
+else
+{
+    <table class="table table-striped table-hover mt-3">
+        <thead>
+            <tr>
+                <th>Klant</th>
+                <th>Tijdslot</th>
+                <th>Aantal Personen</th>
+                <th>Tafels</th>
+                <th>Aanwezig</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <!-- KLANTNAAM -->
+                    <td>
+                        <a asp-controller="BestellingenOverzicht"
+                           asp-action="Index"
+                           asp-route-klantId="@r.CustomUser.Id">
+                            @r.CustomUser.Voornaam @r.CustomUser.Achternaam
+                        </a>
+
+                    </td>
+
+                    <!-- TIJDSLOT -->
+                    <td>
+                        @r.Tijdslot.Naam
+                    </td>
+
+                    <!-- AANTAL PERSONEN -->
+                    <td>@r.AantalPersonen</td>
+
+                    <!-- TAFELS -->
+                    <td>
+                        @if (r.Tafellijsten != null && r.Tafellijsten.Any())
+                        {
+                            @string.Join(", ", r.Tafellijsten.Select(t => t.Tafel.TafelNummer))
+                        }
+                        else
+                        {
+                            <span class="text-muted">Geen</span>
+                        }
+                    </td>
+
+                    <!-- AANWEZIG ICOON -->
+                    <td>
+                        @if (r.IsAanwezig)
+                        {
+                            <i class="fas fa-check-circle text-success"></i>
+                        }
+                        else
+                        {
+                            <i class="fas fa-times-circle text-danger"></i>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
