@@ -134,6 +134,20 @@
                                     <li><hr class="dropdown-divider"></li>
                                 }
 
+                                @*  Categorie beheer Link (Alleen voor Eigenaar en kok) *@
+                                @if (User.IsInRole("Eigenaar") || User.IsInRole("Kok"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="Categorie" asp-action="Index" style="color: var(--tropica-accent);">
+                                            <i class="fas fa-tags"></i> Categorie beheer
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+
+
+
+
                                 @* 4. Uitloggen *@
                                 <li>
                                     <form asp-controller="Gebruiker" asp-action="Logout" method="post">

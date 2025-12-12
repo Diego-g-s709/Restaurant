@@ -18,40 +18,56 @@ namespace Restaurant.Controllers
 
         public async Task<IActionResult> Index(int? typeId, int productId = 0, string productNaam = "", decimal prijs = 0)
         {
-            // 1️⃣ Laad cart uit session
-            var cart = HttpContext.Session.GetObject<List<BestellingViewModel>>(CartSessionKey)
-                       ?? new List<BestellingViewModel>();
             var klantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            Reservatie reservate = await _context.Reservaties.GetByKlantIdReservatie(klantId);
-            // 2️⃣ Voeg product toe als productId > 0
-            if (productId > 0 && !string.IsNullOrEmpty(productNaam) && prijs > 0)
-            {
-                var existing = cart.FirstOrDefault(b => b.ProductId == productId);
-                if (existing != null)
-                    existing.Aantal++;
-                else
-                    cart.Add(new BestellingViewModel
-                    {
-                        ProductId = productId,
-                        ProductNaam = productNaam,
-                        Aantal = 1,
-                        Prijs = prijs,
-                        ReservatieId = reservate.Id
-                    });
 
-                // Opslaan in session
-                HttpContext.Session.SetObject(CartSessionKey, cart);
+            // 1️⃣ Check of klant een actieve reservatie heeft én is ingecheckt
+            Reservatie reservatie = null;
+            bool canOrder = false;
+
+            if (!string.IsNullOrEmpty(klantId))
+            {
+                reservatie = await _context.Reservaties.GetByKlantIdReservatie(klantId);
+                canOrder = reservatie != null && reservatie.IsAanwezig == true;
             }
 
-            // 3️⃣ Types voor dropdown
-            ViewBag.Types = await _context.CategorieRepository.GetAllOrderedAsync();
+            // 2️⃣ Laad cart uit session (alleen als canOrder)
+            var cart = new List<BestellingViewModel>();
+            if (canOrder)
+            {
+                cart = HttpContext.Session.GetObject<List<BestellingViewModel>>(CartSessionKey)
+                       ?? new List<BestellingViewModel>();
 
-            // 4️⃣ Producten laden op basis van filter
+                // 3️⃣ Voeg product toe als productId > 0
+                if (productId > 0 && !string.IsNullOrEmpty(productNaam) && prijs > 0)
+                {
+                    var existing = cart.FirstOrDefault(b => b.ProductId == productId);
+                    if (existing != null)
+                        existing.Aantal++;
+                    else
+                        cart.Add(new BestellingViewModel
+                        {
+                            ProductId = productId,
+                            ProductNaam = productNaam,
+                            Aantal = 1,
+                            Prijs = prijs,
+                            ReservatieId = reservatie.Id
+                        });
+
+                    // Opslaan in session
+                    HttpContext.Session.SetObject(CartSessionKey, cart);
+                }
+            }
+
+            // 4️⃣ Types voor dropdown
+            ViewBag.Types = await _context.CategorieRepository.GetAllOrderedAsync();
+            ViewBag.CanOrder = canOrder; // ✅ Nieuwe flag voor view
+
+            // 5️⃣ Producten laden op basis van filter
             int? filterTypeId = typeId == 0 ? null : typeId;
             var producten = await _context.ProductRepository.GetMenuProducts(filterTypeId);
             var mappedProducts = _mapper.Map<List<ProductMenuViewModel>>(producten);
 
-            // 5️⃣ ViewModel vullen
+            // 6️⃣ ViewModel vullen
             var vm = new MenuViewModel
             {
                 Producten = mappedProducts,
@@ -63,8 +79,18 @@ namespace Restaurant.Controllers
         }
 
         [HttpPost]
-        public IActionResult VerwijderUitCart(int productId)
+        public async Task<IActionResult> VerwijderUitCart(int productId)
         {
+            // Check of gebruiker mag bestellen
+            var klantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var reservatie = await _context.Reservaties.GetByKlantIdReservatie(klantId);
+
+            if (reservatie == null || !reservatie.IsAanwezig)
+            {
+                TempData["ErrorMessage"] = "Je moet eerst ingecheckt zijn om te kunnen bestellen.";
+                return RedirectToAction("Index");
+            }
+
             var cart = HttpContext.Session.GetObject<List<BestellingViewModel>>(CartSessionKey)
                        ?? new List<BestellingViewModel>();
 
@@ -85,8 +111,24 @@ namespace Restaurant.Controllers
         [HttpPost]
         public async Task<IActionResult> PlaatsBestelling()
         {
+            // Check of gebruiker mag bestellen
+            var klantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var reservatie = await _context.Reservaties.GetByKlantIdReservatie(klantId);
+
+            if (reservatie == null || !reservatie.IsAanwezig)
+            {
+                TempData["ErrorMessage"] = "Je moet eerst ingecheckt zijn om een bestelling te kunnen plaatsen.";
+                return RedirectToAction("Index");
+            }
+
             var cart = HttpContext.Session.GetObject<List<BestellingViewModel>>(CartSessionKey)
                        ?? new List<BestellingViewModel>();
+
+            if (!cart.Any())
+            {
+                TempData["ErrorMessage"] = "Je winkelwagen is leeg.";
+                return RedirectToAction("Index");
+            }
 
             foreach (var b in cart)
             {
@@ -103,7 +145,7 @@ namespace Restaurant.Controllers
                     Aantal = b.Aantal,
                     TijdstipBestelling = DateTime.Now,
                     StatusId = 1,
-                    ReservatieId = b.ReservatieId
+                    ReservatieId = reservatie.Id // ✅ Gebruik de gevonden reservatie
                 };
 
                 await _context.BestellingenRepository.AddAsync(bestelling);
@@ -115,6 +157,7 @@ namespace Restaurant.Controllers
             // Clear cart na bestelling
             HttpContext.Session.Remove(CartSessionKey);
 
+            TempData["SuccessMessage"] = "Je bestelling is geplaatst!";
             return RedirectToAction("Index", "BestellingenOverzicht");
         }
     }
