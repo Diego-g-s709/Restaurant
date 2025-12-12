@@ -1,0 +1,114 @@
+﻿@model Restaurant.ViewModels.ReservatieBeherenViewmodel
+
+@{
+    ViewData["Title"] = "Beheer Reservaties";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">Reservatie Beheer</h2>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4 rounded-3 shadow-sm">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show mb-4 rounded-3 shadow-sm border-warning" style="background-color: #fff3cd; color: #856404;">
+            <i class="fas fa-exclamation-circle me-2"></i> <strong>Let op:</strong> @TempData["WarningMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4 rounded-3 shadow-sm">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    <div class="casa-card p-4 mb-4 bg-white">
+        <form method="get" asp-action="Beheren" class="row align-items-end g-3">
+            <div class="col-md-3">
+                <label class="casa-label mb-1">Datum</label>
+                <input type="date"
+                       name="datum"
+                       value="@(Model.FilterDatum.HasValue? Model.FilterDatum.Value.ToString("yyyy-MM-dd") : DateTime.Today.ToString("yyyy-MM-dd"))"
+                       class="casa-input mb-0" />
+            </div>
+            <div class="col-md-3">
+                <label class="casa-label mb-1">Status</label>
+                <select name="status" class="casa-input mb-0" asp-for="FilterStatus">
+                    <option value="Alles">Toon Alles</option>
+                    <option value="Gepland">Gepland (Nog niet er)</option>
+                    <option value="Ingecheckt">Ingecheckt (Aanwezig)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn-casa-outline w-100" style="padding: 8px;">
+                    <i class="fas fa-filter me-1"></i> Filteren
+                </button>
+            </div>
+            <div class="col-md-4 text-end">
+                <span class="text-muted small">Resultaten: <strong>@Model.Reservaties.Count</strong></span>
+            </div>
+        </form>
+    </div>
+
+    <div class="casa-card">
+        <table class="table mb-0 casa-table align-middle">
+            <thead class="casa-table-header">
+                <tr>
+                    <th>Klant</th>
+                    <th>Email</th>
+                    <th>Tijd</th>
+                    <th class="text-center">Personen</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-end">Acties</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Reservaties.Any())
+                {
+                    <tr><td colspan="6" class="text-center p-5 text-muted">Geen reservaties gevonden voor deze selectie.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Reservaties)
+                    {
+                        <tr>
+                            <td><strong>@item.KlantNaam</strong></td>
+                            <td class="small text-muted">@item.KlantEmail</td>
+                            <td>@item.Tijdslot</td>
+                            <td class="text-center">@item.AantalPersonen</td>
+                            <td class="text-center">
+                                @if (item.IsAanwezig)
+                                {
+                                    <span class="badge bg-success rounded-pill fw-normal px-3">Ingecheckt</span>
+                                }
+                                else if (item.Datum < DateTime.Today)
+                                {
+                                    <span class="badge bg-secondary rounded-pill fw-normal px-3">Verleden</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary rounded-pill fw-normal px-3">Gepland</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="EditAdmin" asp-route-id="@item.Id" class="btn-icon btn-edit" title="Bewerken">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

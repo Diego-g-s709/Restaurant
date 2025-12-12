@@ -53,19 +53,26 @@ namespace Restaurant.Controllers
             if (ModelState.IsValid)
             {
                 var user = await _userManager.FindByEmailAsync(model.Email);
-                if (user != null && user.Actief)
+
+                if (user != null)
                 {
+                    if (!user.Actief)
+                    {
+                        TempData["ErrorMessage"] = "Dit account is gedeactiveerd. Neem contact op met de beheerder.";
+                        return View(model);
+                    }
+
                     var result = await _signInManager.PasswordSignInAsync(
-                        user,
-                        model.Wachtwoord,
-                        model.RememberMe,
-                        lockoutOnFailure: false);
+                        user, model.Wachtwoord, model.RememberMe, lockoutOnFailure: false);
 
                     if (result.Succeeded)
                     {
+                        TempData["SuccessMessage"] = $"Welkom terug, {user.Voornaam}!";
                         return RedirectToAction("Index", "Home");
                     }
                 }
+
+                TempData["ErrorMessage"] = "Ongeldig e-mailadres of wachtwoord.";
                 ModelState.AddModelError(string.Empty, "Ongeldige inlogpoging.");
             }
             return View(model);
@@ -78,6 +85,7 @@ namespace Restaurant.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
+            TempData["SuccessMessage"] = "U bent succesvol uitgelogd.";
             return RedirectToAction("Index", "Home");
         }
 
@@ -120,9 +128,11 @@ namespace Restaurant.Controllers
                     }
 
                     await _signInManager.SignInAsync(user, isPersistent: false);
+
+                    TempData["SuccessMessage"] = "Account succesvol aangemaakt! Welkom bij Casa Tapas.";
                     return RedirectToAction("Index", "Home");
                 }
-
+                TempData["ErrorMessage"] = "Er ging iets mis bij het registreren.";
                 foreach (var error in result.Errors)
                 {
                     ModelState.AddModelError(string.Empty, error.Description);
@@ -169,10 +179,11 @@ namespace Restaurant.Controllers
                         await _userManager.AddToRoleAsync(user, selectedRole.Name);
                     }
 
-                    TempData["SuccessMessage"] = $"Medewerker {user.Email} is aangemaakt.";
+                    TempData["SuccessMessage"] = $"Medewerker {user.Email} is succesvol aangemaakt.";
                     return RedirectToAction("PersoneelIndex");
                 }
 
+                TempData["ErrorMessage"] = "Fout bij aanmaken medewerker.";
                 foreach (var error in result.Errors)
                 {
                     ModelState.AddModelError(string.Empty, error.Description);
@@ -214,7 +225,7 @@ namespace Restaurant.Controllers
                     // --- MAIL ---
                     try
                     {
-                        string subject = "Wachtwoord Herstellen - Tropica";
+                        string subject = "Wachtwoord Herstellen - Casa Tapas";
 
                         string body = $@"Beste {user.Voornaam},
 
@@ -226,7 +237,7 @@ Klik op de onderstaande link om een nieuw wachtwoord in te stellen:
 Heeft u deze aanvraag niet gedaan? Dan kunt u deze mail negeren.
 
 Met vriendelijke groet,
-Het Tropica Team";
+Het Casa Tapas Team";
 
                         _emailService.SendEmail(user.Email, subject, body);
                     }
@@ -273,8 +284,11 @@ Het Tropica Team";
                     var result = await _userManager.ResetPasswordAsync(user, model.Token, model.Wachtwoord);
                     if (result.Succeeded)
                     {
+                        TempData["SuccessMessage"] = "Uw wachtwoord is succesvol gewijzigd. U kunt nu inloggen.";
                         return RedirectToAction("ResetPasswordConfirmation");
                     }
+
+                    TempData["ErrorMessage"] = "Er ging iets mis bij het wijzigen van het wachtwoord.";
                     foreach (var error in result.Errors)
                     {
                         ModelState.AddModelError(string.Empty, error.Description);
@@ -383,6 +397,7 @@ Het Tropica Team";
                     return RedirectToAction("PersoneelIndex");
                 }
 
+                TempData["ErrorMessage"] = "Fout bij opslaan wijzigingen.";
                 foreach (var error in result.Errors)
                     ModelState.AddModelError("", error.Description);
             }
@@ -403,14 +418,11 @@ Het Tropica Team";
             var user = await _userManager.FindByIdAsync(id);
             if (user != null)
             {
-                // Check: Je mag jezelf niet deactiveren
                 if (user.Email == User.Identity.Name)
                 {
                     TempData["ErrorMessage"] = "Je kunt jezelf niet deactiveren!";
                     return RedirectToAction("PersoneelIndex");
                 }
-
-                // Wissel de status om (True wordt False, False wordt True)
                 user.Actief = !user.Actief;
 
                 var result = await _userManager.UpdateAsync(user);
@@ -422,6 +434,7 @@ Het Tropica Team";
                 }
                 else
                 {
+                    TempData["ErrorMessage"] = "Fout bij wijzigen status.";
                     foreach (var error in result.Errors)
                         ModelState.AddModelError("", error.Description);
                 }

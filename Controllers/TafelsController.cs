@@ -98,7 +98,7 @@ namespace Restaurant.Controllers
         }
 
         // POST: Tafels/Delete
-        [HttpPost, ActionName("Delete")]
+        [HttpPost, ActionName("DeleteConfirmed")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
