@@ -1,0 +1,84 @@
+﻿@model Restaurant.ViewModels.ReservatieEditAdminViewModel
+
+@{
+    ViewData["Title"] = "Reservatie Wijzigen";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <div class="casa-card shadow-lg border-0 overflow-hidden">
+                <div class="casa-table-header p-4 text-center">
+                    <h2 class="mb-1 text-white" style="font-family: var(--font-script); font-size: 3rem;">Wijzig Reservatie</h2>
+                    <p class="mb-0 small opacity-75 text-white text-uppercase" style="letter-spacing: 1px;">Beheerderspaneel</p>
+                </div>
+
+                <div class="card-body p-5 bg-white">
+
+                    <div class="alert mb-4 position-relative" style="background-color: #FDFBF7; border: 1px dashed var(--casa-gold); border-radius: 10px;">
+                        <span class="badge bg-secondary position-absolute top-0 start-50 translate-middle">KLANT GEGEVENS</span>
+                        <div class="text-center mt-2">
+                            <h5 class="fw-bold mb-0 text-dark">@Model.KlantNaam</h5>
+                            <small class="text-muted">@Model.KlantEmail</small>
+                        </div>
+                    </div>
+
+                    <form asp-action="EditAdmin" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="KlantNaam" />
+                        <input type="hidden" asp-for="KlantEmail" />
+
+                        <div class="mb-4">
+                            <label asp-for="Datum" class="casa-label">Datum</label>
+                            <input asp-for="Datum" type="date" class="casa-input" />
+                            <span asp-validation-for="Datum" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="TijdSlotId" class="casa-label">Tijdslot</label>
+                            <select asp-for="TijdSlotId" asp-items="Model.TijdslotenLijst" class="casa-input" style="padding: 10px 0;">
+                            </select>
+                            <span asp-validation-for="TijdSlotId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="AantalPersonen" class="casa-label">Aantal Personen</label>
+                            <input asp-for="AantalPersonen" type="number" class="casa-input" />
+                            <span asp-validation-for="AantalPersonen" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Opmerking" class="casa-label">Opmerking</label>
+                            <textarea asp-for="Opmerking" class="casa-input" rows="3" placeholder="Interne notitie of klant opmerking..."></textarea>
+                        </div>
+
+                        <div class="form-check form-switch mb-5 p-3 bg-light rounded d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3" type="checkbox" asp-for="IsAanwezig" id="aanwezigSwitch" style="accent-color: var(--casa-gold); transform: scale(1.3);">
+                            <label class="form-check-label fw-bold text-dark" for="aanwezigSwitch">
+                                Klant is aanwezig (Inchecken)
+                            </label>
+                        </div>
+
+                        <div class="d-grid gap-3">
+                            <button type="submit" class="btn-casa-gold py-3">
+                                <i class="fas fa-save me-2"></i> WIJZIGINGEN OPSLAAN
+                            </button>
+
+                            <a asp-action="Beheren" asp-route-datum="@Model.Datum.ToString("yyyy-MM-dd")" class="btn btn-link text-muted text-decoration-none text-center">
+                                Annuleren
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

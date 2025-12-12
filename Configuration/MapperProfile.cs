@@ -160,6 +160,28 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.Categorie, opt => opt.Ignore())
                 .ForMember(dest => dest.PrijsProducten, opt => opt.Ignore())
                 .ForMember(dest => dest.Bestellingen, opt => opt.Ignore());
+            // categorie
+            CreateMap<Categorie, CategorieViewModel>()
+            .ForMember(dest => dest.TypeNaam, opt => opt.MapFrom(src => src.Type.Naam))
+             .ForMember(dest => dest.AantalProducten, opt => opt.MapFrom(src => src.Producten.Count(p => p.Actief)));
+
+            CreateMap<CategorieViewModel, Categorie>();
+
+            CreateMap<Categorie, CategorieCreateEditViewModel>()
+                .ForMember(dest => dest.BeschikbareTypes, opt => opt.Ignore());
+
+            CreateMap<CategorieCreateEditViewModel, Categorie>()
+                .ForMember(dest => dest.Type, opt => opt.Ignore())
+                .ForMember(dest => dest.Producten, opt => opt.Ignore());
+            // --- ADMIN RESERVATIES ---
+            CreateMap<Reservatie, ReservatieItemViewModel>()
+                .ForMember(dest => dest.KlantNaam, opt => opt.MapFrom(src => src.CustomUser.Voornaam + " " + src.CustomUser.Achternaam))
+                .ForMember(dest => dest.KlantEmail, opt => opt.MapFrom(src => src.CustomUser.Email))
+                .ForMember(dest => dest.Tijdslot, opt => opt.MapFrom(src => src.Tijdslot.Naam));
+
+            CreateMap<Reservatie, ReservatieEditAdminViewModel>()
+                .ForMember(dest => dest.KlantNaam, opt => opt.MapFrom(src => src.CustomUser.Voornaam + " " + src.CustomUser.Achternaam))
+                .ForMember(dest => dest.KlantEmail, opt => opt.MapFrom(src => src.CustomUser.Email));
         }
     }
 }
