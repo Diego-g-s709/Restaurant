@@ -144,6 +144,18 @@
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                 }
+                                @*  drankbeheer Link (Alleen voor Eigenaar en ober) *@
+                                @if (User.IsInRole("Eigenaar") || User.IsInRole("Ober"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="Product" asp-action="Index" style="color: var(--tropica-accent);">
+                                            <i class="fas fa-chair"></i> drank beheer
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+
+
 
 
 

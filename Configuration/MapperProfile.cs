@@ -138,6 +138,28 @@ namespace Restaurant.Configuration
                     .Select(pp => (decimal?)pp.Prijs)
                     .FirstOrDefault()));
 
+            CreateMap<Product, ProductViewModel>()
+                .ForMember(dest => dest.CategorieNaam,
+                    opt => opt.MapFrom(src => src.Categorie.Naam))
+                .ForMember(dest => dest.TypeNaam,
+                    opt => opt.MapFrom(src => src.Categorie.Type.Naam))
+                .ForMember(dest => dest.Prijs,
+                    opt => opt.MapFrom(src => src.PrijsProducten
+                        .OrderByDescending(pp => pp.DatumVanaf)
+                        .FirstOrDefault().Prijs));
+
+            CreateMap<Product, ProductCreateEditViewModel>()
+                .ForMember(dest => dest.Prijs,
+                    opt => opt.MapFrom(src => src.PrijsProducten
+                        .OrderByDescending(pp => pp.DatumVanaf)
+                        .FirstOrDefault().Prijs))
+                .ForMember(dest => dest.BeschikbareCategorien,
+                    opt => opt.Ignore());
+
+            CreateMap<ProductCreateEditViewModel, Product>()
+                .ForMember(dest => dest.Categorie, opt => opt.Ignore())
+                .ForMember(dest => dest.PrijsProducten, opt => opt.Ignore())
+                .ForMember(dest => dest.Bestellingen, opt => opt.Ignore());
             // categorie
             CreateMap<Categorie, CategorieViewModel>()
             .ForMember(dest => dest.TypeNaam, opt => opt.MapFrom(src => src.Type.Naam))
