@@ -161,12 +161,22 @@
                                     <li><hr class="dropdown-divider"></li>
                                 }
 
-                                @* DRANKBEHEER (Eigenaar & Ober)
+                                @* DRANKBEHEER (Eigenaar & Ober)*@
                                 @if (User.IsInRole("Eigenaar") || User.IsInRole("Ober"))
                                 {
                                     <li>
                                         <a class="dropdown-item fw-bold" asp-controller="Product" asp-action="Index" style="color: var(--tropica-accent);">
                                             <i class="fas fa-wine-bottle me-2"></i> Drank beheer
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+                                @* gerechtbeheer (Eigenaar & kok)*@
+                                @if (User.IsInRole("Eigenaar") || User.IsInRole("Kok"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="Gerecht" asp-action="Index" style="color: var(--tropica-accent);">
+                                            <i class="fas fa-drumstick-bite me-2"></i> Gerecht beheer
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>

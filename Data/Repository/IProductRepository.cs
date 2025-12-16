@@ -15,5 +15,11 @@
         Task<bool> HeeftLopendeBestellingen(int productId);
 
         Task<IEnumerable<Categorie>> GetDrankenCategorieen();
+
+        Task<IEnumerable<Product>> GetAllGerechtenWithCategorieAsync();
+
+        Task<bool> GerechtNaamBestaat(string naam, int? excludeId = null);
+
+        Task<IEnumerable<Categorie>> GetGerechtenCategorieen();
     }
 }
