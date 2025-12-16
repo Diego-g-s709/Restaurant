@@ -85,6 +85,21 @@ namespace Restaurant.Data.Repository
                 .ToListAsync();
         }
 
+        public async Task<List<Reservatie>> GetReservatiesVandaagAsync()
+        {
+            var vandaag = DateTime.Today;
+
+            return await _context.Reservaties
+                .Include(r => r.CustomUser)
+                .Include(r => r.Tijdslot)
+                .Include(r => r.Tafellijsten)
+                    .ThenInclude(tl => tl.Tafel)
+                .Where(r => r.Datum == vandaag)
+                .OrderBy(r => r.Tijdslot)
+                .ThenBy(r => r.CustomUser.Voornaam)
+                .ToListAsync();
+        }
+
         public IQueryable<Reservatie> Query()
         {
             return _context.Reservaties;

@@ -35,7 +35,6 @@
                     <div class="collapse navbar-collapse me-4" id="navbarContent">
                         <ul class="navbar-nav gap-4">
                             <li class="nav-item"><a class="nav-link casa-link" asp-controller="Menu" asp-action="Index">Menu</a></li>
-                            <li class="nav-item"><a class="nav-link casa-link" asp-controller="BestellingenOverzicht" asp-action="Index">Bestellingen</a></li>
                             <li class="nav-item"><a class="nav-link casa-link" asp-controller="Reservatie" asp-action="Index">Reservatie</a></li>
                             <li class="nav-item"><a class="nav-link casa-link" asp-controller="Home" asp-action="Contact">Contact</a></li>
                         </ul>
@@ -52,7 +51,7 @@
 
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3 p-3" aria-labelledby="userMenu" style="min-width: 250px;">
 
-                                @* 1. Rol Tonen *@
+                                @* ROLE DISPLAY *@
                                 @if (!User.IsInRole("Klant"))
                                 {
                                     <li>
@@ -71,11 +70,16 @@
 
                                                 <text>KOK</text>
                                             }
+                                            else if (User.IsInRole("Zaalverantwoordelijke"))
+                                            {
+
+                                                <text>ZAALVERANTWOORDELIJKE</text>
+                                            }
                                         </h6>
                                     </li>
                                 }
 
-                                @* 2. Naam *@
+                                @* USER INFO *@
                                 <li class="mb-2">
                                     @if (currentUser != null)
                                     {
@@ -91,7 +95,7 @@
 
                                 <li><hr class="dropdown-divider"></li>
 
-                                @* 3. Beheer Links (Eigenaar) *@
+                                @* BEHEER LINKS (Eigenaar) *@
                                 @if (User.IsInRole("Eigenaar"))
                                 {
                                     <li>
@@ -123,7 +127,7 @@
                                     <li><hr class="dropdown-divider"></li>
                                 }
 
-                                @* Tafeltoewijzen (Eigenaar & Zaalverantwoordelijke) *@
+                                @* TAFELTOEWIJZING (Eigenaar & Zaalverantwoordelijke) *@
                                 @if (User.IsInRole("Eigenaar") || User.IsInRole("Zaalverantwoordelijke"))
                                 {
                                     <li>
@@ -134,33 +138,41 @@
                                     <li><hr class="dropdown-divider"></li>
                                 }
 
-                                @*  Categorie beheer Link (Alleen voor Eigenaar en kok) *@
+                                @* CATEGORIE BEHEER (Eigenaar & Kok) *@
                                 @if (User.IsInRole("Eigenaar") || User.IsInRole("Kok"))
                                 {
                                     <li>
                                         <a class="dropdown-item fw-bold" asp-controller="Categorie" asp-action="Index" style="color: var(--tropica-accent);">
-                                            <i class="fas fa-tags"></i> Categorie beheer
+                                            <i class="fas fa-tags me-2"></i> Categorie beheer
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                 }
-                                @*  drankbeheer Link (Alleen voor Eigenaar en ober) *@
+
+                                @* BESTELLINGEN (everyone with permissions) *@
+                                @if (!User.IsInRole("Zaalverantwoordelijke"))
+                   
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="Bestellingenoverzicht" asp-action="Index" style="color: var(--tropica-accent);">
+                                            <i class="fas fa-receipt me-2"></i> Bestellingen
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+
+                                @* DRANKBEHEER (Eigenaar & Ober)
                                 @if (User.IsInRole("Eigenaar") || User.IsInRole("Ober"))
                                 {
                                     <li>
                                         <a class="dropdown-item fw-bold" asp-controller="Product" asp-action="Index" style="color: var(--tropica-accent);">
-                                            <i class="fas fa-chair"></i> drank beheer
+                                            <i class="fas fa-wine-bottle me-2"></i> Drank beheer
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                 }
 
-
-
-
-
-
-                                @* 4. Uitloggen *@
+                                @* LOGOUT *@
                                 <li>
                                     <form asp-controller="Gebruiker" asp-action="Logout" method="post">
                                         <button type="submit" class="dropdown-item text-danger" style="font-family: var(--font-body);">

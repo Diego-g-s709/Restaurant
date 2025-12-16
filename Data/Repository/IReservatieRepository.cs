@@ -20,6 +20,8 @@ namespace Restaurant.Data.Repository
 
         Task<List<Reservatie>> GetReservatiesZonderTafelAsync(DateTime datum, int tijdslotId);
 
+        Task<List<Reservatie>> GetReservatiesVandaagAsync();
+
         Task<Reservatie> GetByKlantIdReservatie(string klantId);
 
         IQueryable<Reservatie> Query();
