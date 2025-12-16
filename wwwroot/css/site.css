@@ -632,3 +632,81 @@ a.btn-casa-login, a.btn-casa-login:visited {
     transform: translateY(-2px);
     border-color: var(--casa-gold);
 }
+
+/* --- PRINT STYLES (PDF Export) --- */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    html, body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: white !important;
+    }
+
+        body * {
+            visibility: hidden;
+            height: 0;
+            overflow: hidden;
+        }
+
+    #report-container, #report-container * {
+        visibility: visible;
+        height: auto;
+        overflow: visible;
+    }
+
+    #report-container {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100% !important;
+        max-width: 190mm !important;
+        margin: 0;
+        padding: 0;
+    }
+
+    .d-print-none {
+        display: none !important;
+    }
+
+    .d-print-block {
+        display: block !important;
+    }
+
+    .casa-card {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    img#chartImg {
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 400px;
+        object-fit: contain;
+        display: block !important;
+        margin: 20px auto;
+    }
+
+    h2 {
+        font-size: 2rem !important;
+    }
+
+    h3 {
+        font-size: 1.5rem !important;
+    }
+
+    body {
+        font-size: 12px !important;
+    }
+}

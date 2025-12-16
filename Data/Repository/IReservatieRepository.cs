@@ -24,6 +24,7 @@ namespace Restaurant.Data.Repository
 
         Task<Reservatie> GetByKlantIdReservatie(string klantId);
 
+        Task<List<Reservatie>> GetRapportDataAsync(DateTime start, DateTime eind);
         IQueryable<Reservatie> Query();
     }
 }

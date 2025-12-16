@@ -109,5 +109,18 @@ namespace Restaurant.Data.Repository
         {
             return await _context.Reservaties.FirstOrDefaultAsync(r => r.KlantId == klantId && r.IsAanwezig == true);
         }
+
+        public async Task<List<Reservatie>> GetRapportDataAsync(DateTime start, DateTime eind)
+        {
+            return await _context.Reservaties
+
+                .Include(r => r.Bestellingen)
+                    .ThenInclude(b => b.Product)
+                        .ThenInclude(p => p.PrijsProducten)
+
+                .Where(r => r.Datum >= start && r.Datum <= eind)
+                .OrderBy(r => r.Datum)
+                .ToListAsync();
+        }
     }
 }
