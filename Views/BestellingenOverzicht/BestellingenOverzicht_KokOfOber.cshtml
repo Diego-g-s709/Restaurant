@@ -10,149 +10,161 @@
     bool isOber = roles.Contains("Ober") || roles.Contains("Eigenaar");
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="container py-5">
 
-<h2>Bestellingen – In Behandeling</h2>
-<table class="table table-striped">
-    <colgroup>
-        <col style="width: 15%;" /> <!-- Klant -->
-        <col style="width: 10%;" /> <!-- Tafelnummer -->
-        <col style="width: 10%;" /> <!-- Product -->
-        <col style="width: 10%;" /> <!-- Aantal -->
-        <col style="width: 15%;" /> <!-- Status -->
-        <col style="width: 20%;" /> <!-- Tijdstip -->
-    </colgroup>
-    <thead>
-        <tr>
-            @if (isKokOfEigenaarOfOber)
-            {
-                <th>Klant</th>
-            }
-            <th>Tafelnummer</th>
-            <th>Product</th>
-            <th>Aantal</th>
-            <th>Status</th>
-            <th>Tijdstip</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var g in Model.Status1Groepen)
-        {
-            var eerste = g.Bestellingen.FirstOrDefault();
-            var huidige = g.Bestellingen.OrderBy(x => x.Id).Last();
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3.5rem; color: var(--casa-green);">
+            Keuken & Bar Overzicht
+        </h2>
+    </div>
 
-            <tr>
-                @if (isKokOfEigenaarOfOber)
+    <div class="mb-3 mt-4">
+        <h3 class="m-0" style="font-family: var(--font-script); font-size: 2.5rem; color: var(--casa-green);">
+            In Behandeling (Bereiden)
+        </h3>
+    </div>
+
+    <div class="casa-card mb-5">
+        <table class="table mb-0 casa-table">
+            <thead class="casa-table-header">
+                <tr>
+                    @if (isKokOfEigenaarOfOber)
+                    {
+                        <th>Klant</th>
+                    }
+                    <th>Tafel</th>
+                    <th>Product</th>
+                    <th>Aantal</th>
+                    <th>Actie</th>
+                    <th class="text-end">Tijd</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Status1Groepen.Any())
                 {
-                    <td>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</td>
+                    <tr><td colspan="6" class="text-center p-4 text-muted">Geen bestellingen om te bereiden.</td></tr>
                 }
-                <td>@string.Join(", ", g.TafelNummers)</td>
-                <td>@g.ProductNaam</td>
-                <td>@g.Aantal</td>
-                <td>
-                    <form asp-action="UpdateStatus" method="post" style="display:inline;">
-                        <input type="hidden" name="bestellingId" value="@huidige.Id" />
-                        <button type="submit" class="btn btn-primary btn-sm">@huidige.Status?.Naam</button>
-                    </form>
-                </td>
-                <td>@huidige.TijdstipBestelling</td>
-            </tr>
-        }
-    </tbody>
-</table>
-<h2>Bestellingen – Klaar voor levering </h2>
-<table class="table table-striped">
-    <colgroup>
-        <col style="width: 15%;" /> <!-- Klant -->
-        <col style="width: 10%;" /> <!-- Tafelnummer -->
-        <col style="width: 10%;" /> <!-- Product -->
-        <col style="width: 10%;" /> <!-- Aantal -->
-        <col style="width: 15%;" /> <!-- Status -->
-        <col style="width: 20%;" /> <!-- Tijdstip -->
-    </colgroup>
-    <thead>
-        <tr>
-            @if (isKokOfEigenaarOfOber)
-            {
-                <th>Klant</th>
-            }
-            <th>Tafelnummer</th>
-            <th>Product</th>
-            <th>Aantal</th>
-            <th>Status</th>
-            <th>Tijdstip</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var g in Model.Status2Groepen)
-        {
-            var eerste = g.Bestellingen.FirstOrDefault();
-            var huidige = g.Bestellingen.OrderBy(x => x.Id).Last();
-
-            <tr>
-                @if (isKokOfEigenaarOfOber)
+                @foreach (var g in Model.Status1Groepen)
                 {
-                    <td>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</td>
+                    var eerste = g.Bestellingen.FirstOrDefault();
+                    var huidige = g.Bestellingen.OrderBy(x => x.Id).Last();
+                    <tr>
+                        @if (isKokOfEigenaarOfOber)
+                        {
+                            <td><strong>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</strong></td>
+                        }
+                        <td>Tafel @string.Join(", ", g.TafelNummers)</td>
+                        <td>@g.ProductNaam</td>
+                        <td><span class="badge bg-light text-dark border px-2">@g.Aantal</span></td>
+                        <td>
+                            <form asp-action="UpdateStatus" method="post">
+                                <input type="hidden" name="bestellingId" value="@huidige.Id" />
+                                <button type="submit" class="btn-casa-gold py-1 px-3" style="font-size: 0.8rem;">
+                                    MELD KLAAR
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end text-muted small">@huidige.TijdstipBestelling?.ToString("HH:mm")</td>
+                    </tr>
                 }
-                <td>@string.Join(", ", g.TafelNummers)</td>
-                <td>@g.ProductNaam</td>
-                <td>@g.Aantal</td>
-                <td>
-                    <form asp-action="UpdateStatus" method="post" style="display:inline;">
-                        <input type="hidden" name="bestellingId" value="@huidige.Id" />
-                        <button type="submit" class="btn btn-primary btn-sm">@huidige.Status?.Naam</button>
-                    </form>
-                </td>
-                <td>@huidige.TijdstipBestelling</td>
-            </tr>
-        }
-    </tbody>
-</table>
-<h2>Bestellingen – Geleverd</h2>
-<table class="table table-striped">
-    <colgroup>
-        <col style="width: 15%;" /> <!-- Klant -->
-        <col style="width: 10%;" /> <!-- Tafelnummer -->
-        <col style="width: 10%;" /> <!-- Product -->
-        <col style="width: 10%;" /> <!-- Aantal -->
-        <col style="width: 15%;" /> <!-- Status -->
-        <col style="width: 20%;" /> <!-- Tijdstip -->
-    </colgroup>
-    <thead>
-        <tr>
-            @if (isOber)
-            {
-                <th>Klant</th>
-            }
-            <th>Tafelnummer</th>
-            <th>Product</th>
-            <th>Aantal</th>
-            <th>Status</th>
-            <th>Tijdstip</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var g in Model.Status3Groepen)
-        {
-            var eerste = g.Bestellingen.FirstOrDefault();
-            var huidige = g.Bestellingen.OrderBy(x => x.Id).Last();
+            </tbody>
+        </table>
+    </div>
 
-            <tr>
-                @if (isOber)
+
+    <div class="mb-3 mt-5">
+        <h3 class="m-0" style="font-family: var(--font-script); font-size: 2.5rem; color: var(--casa-green);">
+            Klaar om te serveren
+        </h3>
+    </div>
+
+    <div class="casa-card mb-5">
+        <table class="table mb-0 casa-table">
+            <thead class="casa-table-header">
+                <tr>
+                    @if (isKokOfEigenaarOfOber)
+                    {
+                        <th>Klant</th>
+                    }
+                    <th>Tafel</th>
+                    <th>Product</th>
+                    <th>Aantal</th>
+                    <th>Actie</th>
+                    <th class="text-end">Tijd</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Status2Groepen.Any())
                 {
-                    <td>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</td>
+                    <tr><td colspan="6" class="text-center p-4 text-muted">Geen bestellingen om uit te serveren.</td></tr>
                 }
-                <td>@string.Join(", ", g.TafelNummers)</td>
-                <td>@g.ProductNaam</td>
-                <td>@g.Aantal</td>
-                <td>
-                    <form asp-action="UpdateStatus" method="post" style="display:inline;">
-                        <input type="hidden" name="bestellingId" value="@huidige.Id" />
-                        <button type="submit" class="btn btn-primary btn-sm">@huidige.Status?.Naam</button>
-                    </form>
-                </td>
-                <td>@huidige.TijdstipBestelling</td>
-            </tr>
-        }
-    </tbody>
-</table>
+                @foreach (var g in Model.Status2Groepen)
+                {
+                    var eerste = g.Bestellingen.FirstOrDefault();
+                    var huidige = g.Bestellingen.OrderBy(x => x.Id).Last();
+                    <tr>
+                        @if (isKokOfEigenaarOfOber)
+                        {
+                            <td><strong>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</strong></td>
+                        }
+                        <td>Tafel @string.Join(", ", g.TafelNummers)</td>
+                        <td>@g.ProductNaam</td>
+                        <td><span class="badge bg-light text-dark border px-2">@g.Aantal</span></td>
+                        <td>
+                            <form asp-action="UpdateStatus" method="post">
+                                <input type="hidden" name="bestellingId" value="@huidige.Id" />
+                                <button type="submit" class="btn-icon btn-activate" style="border-radius: 50px; width: auto; padding: 5px 15px; height: auto;" title="Markeer als geserveerd">
+                                    <i class="fas fa-check me-2"></i> GESERVEERD
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end text-muted small">@huidige.TijdstipBestelling?.ToString("HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+
+    <div class="mb-3 mt-5">
+        <h3 class="m-0" style="font-family: var(--font-script); font-size: 2.5rem; color: var(--casa-green);">
+            Recent Geleverd
+        </h3>
+    </div>
+
+    <div class="casa-card opacity-75">
+        <table class="table mb-0 casa-table">
+            <thead class="casa-table-header" style="background-color: #555;">
+                <tr>
+                    @if (isOber)
+                    {
+                        <th>Klant</th>
+                    }
+                    <th>Tafel</th>
+                    <th>Product</th>
+                    <th>Aantal</th>
+                    <th>Status</th>
+                    <th class="text-end">Tijd</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var g in Model.Status3Groepen)
+                {
+                    var eerste = g.Bestellingen.FirstOrDefault();
+                    var huidige = g.Bestellingen.OrderBy(x => x.Id).Last();
+                    <tr>
+                        @if (isOber)
+                        {
+                            <td>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</td>
+                        }
+                        <td>Tafel @string.Join(", ", g.TafelNummers)</td>
+                        <td>@g.ProductNaam</td>
+                        <td>@g.Aantal</td>
+                        <td><span class="badge bg-secondary rounded-pill">Geleverd</span></td>
+                        <td class="text-end text-muted small">@huidige.TijdstipBestelling?.ToString("HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
