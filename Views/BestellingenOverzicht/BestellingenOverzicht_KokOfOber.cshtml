@@ -1,44 +1,34 @@
-﻿@model IEnumerable<Restaurant.ViewModels.BestellingenViewModel.BestellingGroepViewModel>
+﻿@model Restaurant.ViewModels.BestellingenViewModel.BestellingenOverzichtViewModel
 @using Microsoft.AspNetCore.Identity
 @inject UserManager<Restaurant.Models.CustomUser> UserManager
 
 @{
     ViewData["Title"] = "Overzicht Bestellingen";
-
     var user = await UserManager.GetUserAsync(User);
     var roles = await UserManager.GetRolesAsync(user);
     bool isKokOfEigenaarOfOber = roles.Contains("Kok") || roles.Contains("Eigenaar") || roles.Contains("Ober");
+    bool isOber = roles.Contains("Ober") || roles.Contains("Eigenaar");
 }
 
 <h1>@ViewData["Title"]</h1>
 
-@{
-    var vandaag = DateTime.Today;
-
-    // Alleen bestellingen van vandaag
-    var vandaagGroepen = Model
-        .Where(g => g.Bestellingen.Any(b => b.TijdstipBestelling.HasValue && b.TijdstipBestelling.Value.Date == vandaag))
-        .ToList();
-
-    // Splitsen op status
-    var status1Groepen = vandaagGroepen
-        .Where(g => g.Bestellingen.OrderByDescending(b => b.Id).First().StatusId == 1)
-        .ToList();
-
-    var status2Groepen = vandaagGroepen
-        .Where(g => g.Bestellingen.OrderByDescending(b => b.Id).First().StatusId == 2)
-        .ToList();
-}
-
-
 <h2>Bestellingen – In Behandeling</h2>
 <table class="table table-striped">
+    <colgroup>
+        <col style="width: 15%;" /> <!-- Klant -->
+        <col style="width: 10%;" /> <!-- Tafelnummer -->
+        <col style="width: 10%;" /> <!-- Product -->
+        <col style="width: 10%;" /> <!-- Aantal -->
+        <col style="width: 15%;" /> <!-- Status -->
+        <col style="width: 20%;" /> <!-- Tijdstip -->
+    </colgroup>
     <thead>
         <tr>
             @if (isKokOfEigenaarOfOber)
             {
                 <th>Klant</th>
             }
+            <th>Tafelnummer</th>
             <th>Product</th>
             <th>Aantal</th>
             <th>Status</th>
@@ -46,40 +36,47 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var g in status1Groepen)
+        @foreach (var g in Model.Status1Groepen)
         {
             var eerste = g.Bestellingen.FirstOrDefault();
-            var laatste = g.Bestellingen.OrderByDescending(x => x.Id).First();
+            var huidige = g.Bestellingen.OrderBy(x => x.Id).Last();
 
             <tr>
                 @if (isKokOfEigenaarOfOber)
                 {
                     <td>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</td>
                 }
+                <td>@string.Join(", ", g.TafelNummers)</td>
                 <td>@g.ProductNaam</td>
                 <td>@g.Aantal</td>
                 <td>
                     <form asp-action="UpdateStatus" method="post" style="display:inline;">
-                        <input type="hidden" name="bestellingId" value="@laatste.Id" />
-                        <button type="submit" class="btn btn-primary btn-sm">
-                            @laatste.Status?.Naam
-                        </button>
+                        <input type="hidden" name="bestellingId" value="@huidige.Id" />
+                        <button type="submit" class="btn btn-primary btn-sm">@huidige.Status?.Naam</button>
                     </form>
                 </td>
-                <td>@laatste.TijdstipBestelling</td>
+                <td>@huidige.TijdstipBestelling</td>
             </tr>
         }
-
     </tbody>
 </table>
-<h2>Bestellingen - Afgehandeld</h2>
+<h2>Bestellingen – Klaar voor levering </h2>
 <table class="table table-striped">
+    <colgroup>
+        <col style="width: 15%;" /> <!-- Klant -->
+        <col style="width: 10%;" /> <!-- Tafelnummer -->
+        <col style="width: 10%;" /> <!-- Product -->
+        <col style="width: 10%;" /> <!-- Aantal -->
+        <col style="width: 15%;" /> <!-- Status -->
+        <col style="width: 20%;" /> <!-- Tijdstip -->
+    </colgroup>
     <thead>
         <tr>
             @if (isKokOfEigenaarOfOber)
             {
                 <th>Klant</th>
             }
+            <th>Tafelnummer</th>
             <th>Product</th>
             <th>Aantal</th>
             <th>Status</th>
@@ -87,31 +84,75 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var g in status2Groepen)
+        @foreach (var g in Model.Status2Groepen)
         {
             var eerste = g.Bestellingen.FirstOrDefault();
-            var laatste = g.Bestellingen.OrderByDescending(x => x.Id).First();
+            var huidige = g.Bestellingen.OrderBy(x => x.Id).Last();
 
             <tr>
                 @if (isKokOfEigenaarOfOber)
                 {
                     <td>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</td>
                 }
+                <td>@string.Join(", ", g.TafelNummers)</td>
                 <td>@g.ProductNaam</td>
                 <td>@g.Aantal</td>
                 <td>
                     <form asp-action="UpdateStatus" method="post" style="display:inline;">
-                        <input type="hidden" name="bestellingId" value="@laatste.Id" />
-                        <button type="submit" class="btn btn-primary btn-sm">
-                            @laatste.Status?.Naam
-                        </button>
+                        <input type="hidden" name="bestellingId" value="@huidige.Id" />
+                        <button type="submit" class="btn btn-primary btn-sm">@huidige.Status?.Naam</button>
                     </form>
                 </td>
-                <td>@laatste.TijdstipBestelling</td>
+                <td>@huidige.TijdstipBestelling</td>
             </tr>
         }
-
     </tbody>
 </table>
+<h2>Bestellingen – Geleverd</h2>
+<table class="table table-striped">
+    <colgroup>
+        <col style="width: 15%;" /> <!-- Klant -->
+        <col style="width: 10%;" /> <!-- Tafelnummer -->
+        <col style="width: 10%;" /> <!-- Product -->
+        <col style="width: 10%;" /> <!-- Aantal -->
+        <col style="width: 15%;" /> <!-- Status -->
+        <col style="width: 20%;" /> <!-- Tijdstip -->
+    </colgroup>
+    <thead>
+        <tr>
+            @if (isOber)
+            {
+                <th>Klant</th>
+            }
+            <th>Tafelnummer</th>
+            <th>Product</th>
+            <th>Aantal</th>
+            <th>Status</th>
+            <th>Tijdstip</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var g in Model.Status3Groepen)
+        {
+            var eerste = g.Bestellingen.FirstOrDefault();
+            var huidige = g.Bestellingen.OrderBy(x => x.Id).Last();
 
-
+            <tr>
+                @if (isOber)
+                {
+                    <td>@eerste.Reservatie?.CustomUser?.Voornaam @eerste.Reservatie?.CustomUser?.Achternaam</td>
+                }
+                <td>@string.Join(", ", g.TafelNummers)</td>
+                <td>@g.ProductNaam</td>
+                <td>@g.Aantal</td>
+                <td>
+                    <form asp-action="UpdateStatus" method="post" style="display:inline;">
+                        <input type="hidden" name="bestellingId" value="@huidige.Id" />
+                        <button type="submit" class="btn btn-primary btn-sm">@huidige.Status?.Naam</button>
+                    </form>
+                </td>
+                <td>@huidige.TijdstipBestelling</td>
+            </tr>
+        }
+    </tbody>
+</table>

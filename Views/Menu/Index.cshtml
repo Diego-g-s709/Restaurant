@@ -3,11 +3,13 @@
 }
 @model MenuViewModel
 
+@{
+    var canOrder = ViewBag.CanOrder ?? false;
+}
 
 <div class="d-flex justify-content-center">
     <h1 class="hero-title">Menu</h1>
 </div>
-
 
 
 <form method="get" class="mb-3">
@@ -24,8 +26,6 @@
     </select>
 </form>
 
-
-
 <table class="table table-striped">
     <thead>
         <tr>
@@ -35,7 +35,10 @@
             <th>Beschrijving</th>
             <th>Allergenen</th>
             <th>Suggestie</th>
-            <th>Actie</th>
+            @if (canOrder)
+            {
+                <th>Actie</th>
+            }
         </tr>
     </thead>
     <tbody>
@@ -48,72 +51,74 @@
                 <td>@product.Beschrijving</td>
                 <td>@product.AllergenenInfo</td>
                 <td>@(product.IsSuggestie ? "Ja" : "Nee")</td>
-                <td>
-                    <form method="post" asp-action="Index">
-                        <input type="hidden" name="productId" value="@product.Id" />
-                        <input type="hidden" name="productNaam" value="@product.Naam" />
-                        <input type="hidden" name="prijs" value="@(product.Prijs ?? 0)" />
 
-                        <!-- Huidige filter meenemen -->
-                        <input type="hidden" name="TypeId" value="@Model.TypeId" />
+                @* Toon + knop alleen als canOrder *@
+                @if (canOrder)
+                {
+                    <td>
+                        <form method="post" asp-action="Index">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden" name="productNaam" value="@product.Naam" />
+                            <input type="hidden" name="prijs" value="@(product.Prijs ?? 0)" />
 
+                            <!-- Huidige filter meenemen -->
+                            <input type="hidden" name="TypeId" value="@Model.TypeId" />
 
-                        @for (int i = 0; i < Model.Bestellingen.Count; i++)
-                        {
-                            <input type="hidden" name="Bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
-                            <input type="hidden" name="Bestellingen[@i].ProductNaam" value="@Model.Bestellingen[i].ProductNaam" />
-                            <input type="hidden" name="Bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
-                            <input type="hidden" name="Bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
-                        }
-                        <button type="submit" class="btn btn-success btn-sm">+</button>
-                    </form>
-
-                </td>
+                            @for (int i = 0; i < Model.Bestellingen.Count; i++)
+                            {
+                                <input type="hidden" name="Bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
+                                <input type="hidden" name="Bestellingen[@i].ProductNaam" value="@Model.Bestellingen[i].ProductNaam" />
+                                <input type="hidden" name="Bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
+                                <input type="hidden" name="Bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
+                            }
+                            <button type="submit" class="btn btn-success btn-sm">+</button>
+                        </form>
+                    </td>
+                }
             </tr>
         }
-
     </tbody>
 </table>
 
-@{
+@* Toon winkelwagen alleen als canOrder *@
+@if (canOrder)
+{
+    <div class="card" style="position:fixed; top:100px; right:20px; width:250px; z-index:1000;">
+        <div class="card-header bg-primary text-white">Overzicht Bestellingen</div>
+        <ul class="list-group list-group-flush">
+            @if (Model.Bestellingen != null && Model.Bestellingen.Any())
+            {
+                @foreach (var b in Model.Bestellingen)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@b.ProductNaam x @b.Aantal - €@(b.Prijs* b.Aantal)</span>
+                        <form method="post" asp-action="VerwijderUitCart" class="m-0 p-0">
+                            <input type="hidden" name="productId" value="@b.ProductId" />
+                            <button type="submit" class="btn btn-danger btn-sm">-</button>
+                        </form>
+                    </li>
+                }
+            }
+            else
+            {
+                <li class="list-group-item">Nog geen bestellingen</li>
+            }
+        </ul>
 
-}
-<div class="card" style="position:fixed; top:100px; right:20px; width:250px; z-index:1000;">
-    <div class="card-header bg-primary text-white">Overzicht Bestellingen</div>
-    <ul class="list-group list-group-flush">
         @if (Model.Bestellingen != null && Model.Bestellingen.Any())
         {
-            @foreach (var b in Model.Bestellingen)
-            {
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <span>@b.ProductNaam x @b.Aantal - €@(b.Prijs* b.Aantal)</span>
-                    <form method="post" asp-action="VerwijderUitCart" class="m-0 p-0">
-                        <input type="hidden" name="productId" value="@b.ProductId" />
-                        <button type="submit" class="btn btn-danger btn-sm">-</button>
-                    </form>
-                </li>
-            }
+            <form asp-action="PlaatsBestelling" asp-controller="Menu" method="post" class="p-2">
+                @for (int i = 0; i < Model.Bestellingen.Count; i++)
+                {
+                    <input type="hidden" name="bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
+                    <input type="hidden" name="bestellingen[@i].ProductNaam" value="@Model.Bestellingen[i].ProductNaam" />
+                    <input type="hidden" name="bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
+                    <input type="hidden" name="bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
+                    <input type="hidden" name="bestellingen[@i].ReservatieId" value="@Model.Bestellingen[i].ReservatieId" />
+                }
 
+                <button type="submit" class="btn btn-success w-100">Plaats bestelling</button>
+            </form>
         }
-        else
-        {
-            <li class="list-group-item">Nog geen bestellingen</li>
-        }
-    </ul>
-
-    @if (Model.Bestellingen != null && Model.Bestellingen.Any())
-    {
-        <form asp-action="PlaatsBestelling" asp-controller="Menu" method="post" class="p-2">
-            @for (int i = 0; i < Model.Bestellingen.Count; i++)
-            {
-                <input type="hidden" name="bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
-                <input type="hidden" name="bestellingen[@i].ProductNaam" value="@Model.Bestellingen[i].ProductNaam" />
-                <input type="hidden" name="bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
-                <input type="hidden" name="bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
-                <input type="hidden" name="bestellingen[@i].ReservatieId" value="@Model.Bestellingen[i].ReservatieId" />
-            }
-
-            <button type="submit" class="btn btn-success w-100">Plaats bestelling</button>
-        </form>
-    }
-</div>
+    </div>
+}

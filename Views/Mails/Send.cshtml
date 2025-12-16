@@ -1,26 +1,62 @@
 ﻿@model SendMailViewModel
 
-<h2 class="mt-3">📩 Mail verzenden</h2>
+@{
+    ViewData["Title"] = "Mail Verzenden";
+}
 
-<form asp-action="Send" method="post">
-    <input type="hidden" asp-for="Id" />
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
 
-    <div class="mb-3">
-        <label class="form-label">Naar:</label>
-        <input asp-for="Ontvanger" class="form-control" />
-        <span asp-validation-for="Ontvanger" class="text-danger"></span>
+            <div class="casa-card shadow-lg border-0 overflow-hidden">
+                <div class="casa-table-header p-4 text-center">
+                    <h2 class="mb-1 text-white" style="font-family: var(--font-script); font-size: 3rem;">Mail Testen</h2>
+                    <p class="mb-0 small opacity-75 text-white text-uppercase" style="letter-spacing: 1px;">Verstuur een voorbeeld</p>
+                </div>
+
+                <div class="card-body p-5 bg-white">
+                    <form asp-action="Send" method="post">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="mb-4">
+                            <label class="casa-label">Ontvanger (Email)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0" style="border-color: #ccc;">
+                                    <i class="fas fa-at text-muted"></i>
+                                </span>
+                                <input asp-for="Ontvanger" class="casa-input border-start-0 ps-0" placeholder="naam@voorbeeld.be" />
+                            </div>
+                            <span asp-validation-for="Ontvanger" class="text-danger small"></span>
+                        </div>
+
+                        <hr class="my-4 text-muted opacity-25">
+
+                        <div class="mb-3">
+                            <label class="casa-label text-muted small text-uppercase">Onderwerp (Vast)</label>
+                            <input asp-for="Onderwerp" class="casa-input bg-light text-muted" readonly />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="casa-label text-muted small text-uppercase">Inhoud (Vast)</label>
+                            <textarea asp-for="Body" class="casa-input bg-light text-muted" rows="6" readonly></textarea>
+                        </div>
+
+                        <div class="d-grid gap-3 pt-2">
+                            <button type="submit" class="btn-casa-gold py-3">
+                                <i class="fas fa-paper-plane me-2"></i> NU VERZENDEN
+                            </button>
+                            <a asp-action="Index" class="btn btn-link text-muted text-decoration-none text-center">
+                                Annuleren
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label class="form-label">Onderwerp:</label>
-        <input asp-for="Onderwerp" class="form-control" readonly />
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">Body:</label>
-        <textarea asp-for="Body" class="form-control" rows="5" readonly></textarea>
-    </div>
-
-    <button type="submit" class="btn btn-primary">📨 Verzenden</button>
-    <a asp-action="Index" class="btn btn-secondary">Terug</a>
-</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

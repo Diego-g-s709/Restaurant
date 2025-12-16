@@ -50,6 +50,8 @@ namespace Restaurant.Data.UnitOfWork
         public ICategorieRepository CategorieRepository
             => categorieRepository ??= new CategorieRepository(_context);
 
+        public RestaurantContext GetContext() => _context;
+
         public int Save() => _context.SaveChanges();
 
         public async Task<int> SaveAsync() => await _context.SaveChangesAsync();

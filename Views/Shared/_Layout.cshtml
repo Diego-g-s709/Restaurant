@@ -12,7 +12,6 @@
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <link href="https://fonts.googleapis.com/css2?family=Euphoria+Script&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -25,7 +24,7 @@
         <nav class="navbar navbar-expand-lg">
             <div class="container-fluid d-flex justify-content-between align-items-center px-4">
 
-                <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center logo-section">
                     <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
                         <img src="~/img/LogoTropica.png" alt="Logo" class="casa-logo" />
                         <span class="casa-brand-text ms-3">Casa Tapas</span>
@@ -36,7 +35,6 @@
                     <div class="collapse navbar-collapse me-4" id="navbarContent">
                         <ul class="navbar-nav gap-4">
                             <li class="nav-item"><a class="nav-link casa-link" asp-controller="Menu" asp-action="Index">Menu</a></li>
-                            <li class="nav-item"><a class="nav-link casa-link" asp-controller="BestellingenOverzicht" asp-action="Index">Bestellingen</a></li>
                             <li class="nav-item"><a class="nav-link casa-link" asp-controller="Reservatie" asp-action="Index">Reservatie</a></li>
                             <li class="nav-item"><a class="nav-link casa-link" asp-controller="Home" asp-action="Contact">Contact</a></li>
                         </ul>
@@ -53,7 +51,7 @@
 
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3 p-3" aria-labelledby="userMenu" style="min-width: 250px;">
 
-                                @* 1. Rol Tonen (behalve klant) *@
+                                @* ROLE DISPLAY *@
                                 @if (!User.IsInRole("Klant"))
                                 {
                                     <li>
@@ -72,11 +70,16 @@
 
                                                 <text>KOK</text>
                                             }
+                                            else if (User.IsInRole("Zaalverantwoordelijke"))
+                                            {
+
+                                                <text>ZAALVERANTWOORDELIJKE</text>
+                                            }
                                         </h6>
                                     </li>
                                 }
 
-                                @* 2. Naam *@
+                                @* USER INFO *@
                                 <li class="mb-2">
                                     @if (currentUser != null)
                                     {
@@ -92,49 +95,88 @@
 
                                 <li><hr class="dropdown-divider"></li>
 
-                                @* 3. Beheer Link (Alleen voor Eigenaar) *@
+                                @* BEHEER LINKS (Eigenaar) *@
                                 @if (User.IsInRole("Eigenaar"))
                                 {
                                     <li>
                                         <a class="dropdown-item fw-bold" asp-controller="Gebruiker" asp-action="PersoneelIndex" style="color: var(--casa-green); font-family: var(--font-body);">
-                                            <i class="fas fa-users-cog me-2"></i> Personeel
+                                            <i class="fas fa-users-cog me-2" style="width: 20px;"></i> Personeel
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
-                                                                 <li>
+
+                                    <li>
                                         <a class="dropdown-item fw-bold" asp-controller="Mails" asp-action="Index" style="color: var(--casa-green); font-family: var(--font-body);">
-                                            <i class="fas fa-envelope-open-text me-2"></i> Emails
+                                            <i class="fas fa-envelope-open-text me-2" style="width: 20px;"></i> Emails
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
+
+                                    <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="Reservatie" asp-action="Beheren" style="color: var(--casa-green); font-family: var(--font-body);">
+                                            <i class="fas fa-calendar-alt me-2" style="width: 20px;"></i> Reservaties
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+
                                     <li>
                                         <a class="dropdown-item fw-bold" asp-controller="Tafels" asp-action="Index" style="color: var(--casa-green); font-family: var(--font-body);">
-                                            <i class="fas fa-table"></i> Tafelbeheer
+                                            <i class="fas fa-table me-2" style="width: 20px;"></i> Tafelbeheer
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
-
                                 }
 
-                                @*  tafeltoewijzen Link (Alleen voor Eigenaar en zaalverantwoordelijke) *@
+                                @* TAFELTOEWIJZING (Eigenaar & Zaalverantwoordelijke) *@
                                 @if (User.IsInRole("Eigenaar") || User.IsInRole("Zaalverantwoordelijke"))
                                 {
                                     <li>
                                         <a class="dropdown-item fw-bold" asp-controller="TafelToewijzing" asp-action="ReservatieLijst" style="color: var(--tropica-accent);">
-                                            <i class="fas fa-chair"></i> Tafel toewijzen
+                                            <i class="fas fa-chair me-2" style="width: 20px;"></i> Tafel toewijzen
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
                                 }
 
+                                @* CATEGORIE BEHEER (Eigenaar & Kok) *@
+                                @if (User.IsInRole("Eigenaar") || User.IsInRole("Kok"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="Categorie" asp-action="Index" style="color: var(--tropica-accent);">
+                                            <i class="fas fa-tags me-2"></i> Categorie beheer
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
 
+                                @* BESTELLINGEN (everyone with permissions) *@
+                                @if (!User.IsInRole("Zaalverantwoordelijke"))
+                   
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="Bestellingenoverzicht" asp-action="Index" style="color: var(--tropica-accent);">
+                                            <i class="fas fa-receipt me-2"></i> Bestellingen
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
 
+                                @* DRANKBEHEER (Eigenaar & Ober)
+                                @if (User.IsInRole("Eigenaar") || User.IsInRole("Ober"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-bold" asp-controller="Product" asp-action="Index" style="color: var(--tropica-accent);">
+                                            <i class="fas fa-wine-bottle me-2"></i> Drank beheer
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
 
-                                @* 4. Uitloggen *@
+                                @* LOGOUT *@
                                 <li>
                                     <form asp-controller="Gebruiker" asp-action="Logout" method="post">
                                         <button type="submit" class="dropdown-item text-danger" style="font-family: var(--font-body);">
-                                            <i class="fas fa-sign-out-alt me-2"></i> Uitloggen
+                                            <i class="fas fa-sign-out-alt me-2" style="width: 20px;"></i> Uitloggen
                                         </button>
                                     </form>
                                 </li>
@@ -150,21 +192,17 @@
                                 </a>
 
                                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3 p-3" aria-labelledby="guestMenu" style="min-width: 200px;">
-
                                     <li>
                                         <h6 class="text-uppercase fw-bold mb-2" style="color: var(--casa-gold); font-family: var(--font-body); letter-spacing: 1px; font-size: 0.8rem;">
                                             WELKOM GAST
                                         </h6>
                                     </li>
-
                                     <li>
                                         <a class="dropdown-item fw-bold" asp-controller="Gebruiker" asp-action="Login" style="color: var(--casa-green); font-family: var(--font-body);">
                                             <i class="fas fa-sign-in-alt me-2" style="width: 20px;"></i> Inloggen
                                         </a>
                                     </li>
-
                                     <li><hr class="dropdown-divider"></li>
-
                                     <li>
                                         <a class="dropdown-item fw-bold" asp-controller="Gebruiker" asp-action="Register" style="color: var(--casa-green); font-family: var(--font-body);">
                                             <i class="fas fa-user-plus me-2" style="width: 20px;"></i> Registreren
@@ -189,25 +227,11 @@
 
     <div class="container-fluid p-0">
         <main role="main">
-            @if (TempData["SuccessMessage"] != null)
-            {
-                <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
-                    @TempData["SuccessMessage"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
-            @if (TempData["ErrorMessage"] != null)
-            {
-                <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
-                    @TempData["ErrorMessage"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
             @RenderBody()
         </main>
     </div>
 
-    </div> @if (ViewData["HideFooter"] == null)
+    @if (ViewData["HideFooter"] == null)
     {
         <footer class="casa-footer mt-auto">
             <div class="container py-4">
@@ -219,13 +243,13 @@
                         </p>
                     </div>
                     <div class="col-md-6 text-center text-md-end">
+                        <a asp-controller="Home" asp-action="Privacy" class="text-white text-decoration-none me-3">Privacy</a>
                         <a asp-controller="Home" asp-action="Contact" class="text-white text-decoration-none">Contact</a>
                     </div>
                 </div>
             </div>
         </footer>
     }
-
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

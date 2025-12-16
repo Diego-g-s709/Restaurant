@@ -1,0 +1,84 @@
+﻿@model Restaurant.ViewModels.CategorieViewModel
+@{
+    ViewData["Title"] = "Categorie Verwijderen";
+}
+
+<h1 class="mt-4">Categorie verwijderen</h1>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        <h5><i class="fas fa-exclamation-circle"></i> Kan niet verwijderen</h5>
+        <p>@TempData["ErrorMessage"]</p>
+
+        @if (TempData["Producten"] != null)
+        {
+            <hr />
+            <p><strong>Volgende producten moeten eerst worden verplaatst of gedeactiveerd:</strong></p>
+            <ul>
+                @foreach (var product in (List<string>)TempData["Producten"])
+                {
+                    <li>@product</li>
+                }
+            </ul>
+        }
+
+        <div class="mt-3">
+            <a asp-action="Index" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Terug naar overzicht
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i> Weet je zeker dat je de volgende categorie wilt verwijderen?
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">Naam:</dt>
+        <dd class="col-sm-9">@Model.Naam</dd>
+
+        <dt class="col-sm-3">Type:</dt>
+        <dd class="col-sm-9">
+            <span class="badge bg-info">@Model.TypeNaam</span>
+        </dd>
+
+        <dt class="col-sm-3">Aantal producten:</dt>
+        <dd class="col-sm-9">
+            @if (Model.AantalProducten > 0)
+            {
+                <span class="badge bg-warning text-dark">@Model.AantalProducten producten</span>
+            }
+            else
+            {
+                <span class="text-muted">Geen producten</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3">Actief:</dt>
+        <dd class="col-sm-9">
+            @if (Model.Actief)
+            {
+                <span class="badge bg-success">Actief</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">Inactief</span>
+            }
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="mb-3">
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Ja, verwijderen
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Annuleren
+            </a>
+        </div>
+    </form>
+}
