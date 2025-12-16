@@ -18,17 +18,42 @@ namespace Restaurant.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(string type = "Reservaties", string periode = "Week", DateTime? startDatum = null)
         {
-            var start = startDatum ?? DateTime.Today.AddDays(-6);
-            var eind = DateTime.Today;
+            DateTime start;
+            DateTime eind;
 
-            if (periode == "Maand")
+            if (startDatum.HasValue)
             {
-                start = startDatum ?? DateTime.Today.AddMonths(-1);
+                start = startDatum.Value;
+
+                if (periode == "Maand")
+                {
+                    eind = start.AddMonths(1);
+                }
+                else if (periode == "Dag")
+                {
+                    eind = start;
+                }
+                else
+                {
+                    eind = start.AddDays(6);
+                }
             }
-            else if (periode == "Dag")
+            else
             {
-                start = startDatum ?? DateTime.Today;
-                eind = start;
+                eind = DateTime.Today;
+
+                if (periode == "Maand")
+                {
+                    start = eind.AddMonths(-1);
+                }
+                else if (periode == "Dag")
+                {
+                    start = eind;
+                }
+                else
+                {
+                    start = eind.AddDays(-6);
+                }
             }
 
             var data = await _unitOfWork.Reservaties.GetRapportDataAsync(start, eind);
@@ -41,6 +66,7 @@ namespace Restaurant.Controllers
             };
 
             var groupedData = data
+                .Where(r => r.Datum.HasValue)
                 .GroupBy(r => r.Datum.Value.Date)
                 .OrderBy(g => g.Key)
                 .ToList();
@@ -57,8 +83,36 @@ namespace Restaurant.Controllers
 
                 if (type == "Omzet")
                 {
-                    waarde = groep?.Sum(r => r.AantalPersonen * 35) ?? 0;
+                    if (groep != null)
+                    {
+                        foreach (var reservatie in groep)
+                        {
+                            if (reservatie.Bestellingen != null)
+                            {
+                                foreach (var bestelling in reservatie.Bestellingen)
+                                {
+                                    if (bestelling.Product != null)
+                                    {
+                                        decimal prijs = 0;
+                                        if (bestelling.Product.PrijsProducten != null && bestelling.Product.PrijsProducten.Any())
+                                        {
+                                            var prijsItem = bestelling.Product.PrijsProducten
+                                                .Where(p => p.DatumVanaf <= dag)
+                                                .OrderByDescending(p => p.DatumVanaf)
+                                                .FirstOrDefault();
 
+                                            if (prijsItem != null)
+                                            {
+                                                prijs = (decimal)prijsItem.Prijs;
+                                            }
+                                        }
+
+                                        waarde += (bestelling.Aantal * prijs);
+                                    }
+                                }
+                            }
+                        }
+                    }
                     omschrijving = $"€ {waarde:N2}";
                 }
                 else if (type == "Feedback")
@@ -69,8 +123,8 @@ namespace Restaurant.Controllers
                 }
                 else
                 {
-                    waarde = groep?.Count() ?? 0;
-                    omschrijving = $"{(int)waarde} reservaties";
+                    waarde = groep?.Sum(r => r.AantalPersonen) ?? 0;
+                    omschrijving = $"{waarde} personen";
                 }
 
                 labels.Add(dag.ToString("dd/MM"));
