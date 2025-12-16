@@ -25,8 +25,6 @@
                 .ToListAsync();
         }
 
-        // ReservatieRepository.cs (voeg deze methodes toe)
-
         public async Task<List<Reservatie>> GetReservatiesByDatumEnTijdslotAsync(DateTime datum, int tijdslotId)
         {
             return await _context.Reservaties
