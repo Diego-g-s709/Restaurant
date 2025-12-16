@@ -15,5 +15,7 @@
         Task<List<Reservatie>> GetReservatiesZonderTafelAsync(DateTime datum, int tijdslotId);
 
         Task<Reservatie> GetByKlantIdReservatie(string klantId);
+
+        Task<List<Reservatie>> GetRapportDataAsync(DateTime start, DateTime eind);
     }
 }
