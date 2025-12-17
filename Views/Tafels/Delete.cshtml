@@ -4,24 +4,57 @@
     ViewData["Title"] = "Tafel verwijderen";
 }
 
-<h1 class="mt-4 text-danger">Tafel verwijderen</h1>
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Tafel verwijderen
+        </h2>
+    </div>
 
-<div class="alert alert-warning mt-3">
-    <strong>Weet je zeker dat je deze tafel wil verwijderen?</strong><br />
-    Dit kan gevolgen hebben als er lopende reservaties of bestellingen zijn.
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="casa-card p-5">
+                <div class="text-center mb-4">
+                    <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                    <h4 class="fw-bold">Weet je het zeker?</h4>
+                    <p class="text-muted">Dit kan gevolgen hebben als er lopende reservaties of bestellingen zijn voor deze tafel.</p>
+                </div>
+
+                <div class="bg-light p-4 rounded mb-4">
+                    <div class="row mb-2">
+                        <div class="col-6 text-end fw-bold">Tafelnummer:</div>
+                        <div class="col-6">@Model.TafelNummer</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6 text-end fw-bold">Capaciteit:</div>
+                        <div class="col-6">@Model.AantalPersonen personen (Min: @Model.MinAantalPersonen)</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 text-end fw-bold">Status:</div>
+                        <div class="col-6">
+                            @if (Model.Actief)
+                            {
+                                <span class="text-success fw-bold">Actief</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Inactief</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <form asp-action="DeleteConfirmed" method="post" class="text-center">
+                    <input type="hidden" asp-for="Id" />
+
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 py-2 fw-bold">
+                        <i class="fas fa-trash me-2"></i> DEFINITIEF VERWIJDEREN
+                    </button>
+                    <a asp-action="Index" class="btn btn-link text-muted text-decoration-none ms-3">
+                        Annuleren
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
-
-<div class="mb-3">
-    <strong>Tafelnummer:</strong> @Model.TafelNummer<br />
-    <strong>Personen:</strong> @Model.AantalPersonen<br />
-    <strong>Min Personen:</strong> @Model.MinAantalPersonen<br />
-    <strong>Actief:</strong> @(Model.Actief ? "Ja" : "Nee")<br />
-</div>
-
-<form asp-action="DeleteConfirmed" method="post">
-    <input type="hidden" asp-for="Id" />
-
-    <button type="submit" class="btn btn-danger">Definitief verwijderen</button>
-    <a asp-action="Index" class="btn btn-secondary">Annuleren</a>
-</form>
-
