@@ -159,7 +159,11 @@
 
                                             @if (reservatie.IsAanwezig)
                                             {
-                                                <a class="btn btn-sm btn-link text-decoration-none fw-bold" asp-controller="Bestellingenoverzicht" asp-action="Index" style="color: var(--casa-gold);">
+                                                <a class="btn btn-sm btn-link text-decoration-none fw-bold"
+                                                   asp-controller="Bestellingenoverzicht"
+                                                   asp-action="Index"
+                                                   asp-route-reservatieId="@reservatie.Id"
+                                                   style="color: var(--casa-gold);">
                                                     <i class="fas fa-receipt"></i> Bestellingen
                                                 </a>
                                             }

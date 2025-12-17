@@ -144,12 +144,16 @@ namespace Restaurant.Controllers
         [HttpPost]
         public IActionResult UpdateOpmerking([FromBody] OpmerkingUpdateRequest request)
         {
-            var cart = HttpContext.Session.GetObject<List<BestellingViewModel>>(CartSessionKey) ?? new List<BestellingViewModel>();
-            int index = request.Index;
-            if (index >= 0 && index < cart.Count)
-                cart[index].Opmerking = request.Opmerking;
+            var cart = HttpContext.Session
+                .GetObject<List<BestellingViewModel>>("cart")
+                ?? new List<BestellingViewModel>();
 
-            HttpContext.Session.SetObject(CartSessionKey, cart);
+            if (request.Index >= 0 && request.Index < cart.Count)
+            {
+                cart[request.Index].Opmerking = request.Opmerking;
+            }
+
+            HttpContext.Session.SetObject("cart", cart);
             return Ok();
         }
 
@@ -158,6 +162,5 @@ namespace Restaurant.Controllers
             public int Index { get; set; }
             public string Opmerking { get; set; }
         }
-
     }
 }

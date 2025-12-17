@@ -7,6 +7,12 @@
     decimal totaal = 0m;
     var user = await UserManager.GetUserAsync(User);
     var reservatieId = Model.FirstOrDefault()?.ReservatieId ?? 0;
+    var reservatie = Model.FirstOrDefault()?.Reservatie;
+    bool isBetaald = reservatie?.Bestaald ?? false;
+}
+@foreach (var b in Model)
+{
+    <!-- BestellingId: @b.Id | ReservatieId: @b.ReservatieId -->
 }
 
 <div class="container py-5">
@@ -18,9 +24,18 @@
 
         @if (Model.Any())
         {
-            <button class="btn-casa-gold" onclick="showBetaalModal()">
-                <i class="fas fa-credit-card me-2"></i> AFREKENEN
-            </button>
+            if (isBetaald)
+            {
+                <button class="btn btn-success" disabled style="border-radius: 50px; cursor: not-allowed;">
+                    <i class="fas fa-check-circle me-2"></i> BETAALD
+                </button>
+            }
+            else
+            {
+                <button class="btn-casa-gold" onclick="showBetaalModal()">
+                    <i class="fas fa-credit-card me-2"></i> AFREKENEN
+                </button>
+            }
         }
     </div>
 
@@ -28,7 +43,7 @@
         <div class="row align-items-center">
             <div class="col-md-6">
                 <small class="text-uppercase text-muted" style="font-size: 0.7rem;">KLANT</small><br>
-                <strong>@user.Voornaam @user.Achternaam</strong>
+                <strong>@ViewBag.KlantNaam</strong>
             </div>
             <div class="col-md-6 text-md-end">
                 <small class="text-uppercase text-muted" style="font-size: 0.7rem;">RESERVATIE NR</small><br>

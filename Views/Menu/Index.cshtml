@@ -131,6 +131,8 @@
                                                                        @(string.IsNullOrWhiteSpace(b.Opmerking) ? "text-secondary" : "text-success")">
                                     </i>
                                 </span>
+                                <input type="hidden" id="opmerking-@i" value="@b.Opmerking" />
+
 
                                 <form method="post" asp-action="VerwijderUitCart" class="m-0 p-0">
                                     <input type="hidden" name="productId" value="@b.ProductId" />
@@ -178,6 +180,7 @@
                         <input type="hidden" name="bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
                         <input type="hidden" name="bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
                         <input type="hidden" name="bestellingen[@i].ReservatieId" value="@Model.Bestellingen[i].ReservatieId" />
+
                     }
 
                     <button type="submit" class="btn-casa-gold w-100 py-2">
