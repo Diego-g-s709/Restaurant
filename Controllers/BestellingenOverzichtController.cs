@@ -100,11 +100,15 @@ namespace Restaurant.Controllers
             // ===================== ZAALVERANTWOORDELIJKE =====================
             if (roles.Contains("Zaalverantwoordelijke"))
             {
+                var klantId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                Reservatie reservate = await _unitOfWork.Reservaties.GetByKlantIdReservatie(klantId);
+
+
                 var allBestellingen = await _unitOfWork.BestellingenRepository
                     .GetAllIncludingProductAndStatusAsync();
 
                 var bestellingenZaal = allBestellingen
-                    .Where(b => b.ReservatieId == 3)
+                 .Where(b => b.ReservatieId == reservate.Id)
                     .OrderBy(b => b.Product.Naam);
 
                 return View("BestellingenOverzicht_Zaalverantwoordelijke", bestellingenZaal);
