@@ -4,240 +4,187 @@
     ViewData["Title"] = "Tafeltoewijzing";
 }
 
-<div class="container-fluid mt-4">
-    <div class="row mb-3">
-        <div class="col">
-            <h2><i class="fas fa-chair"></i> Tafel toewijzen</h2>
-        </div>
-        <div class="row mb-3">
-            <div class="col">
-                <a asp-action="WalkInReservatie" class="btn btn-warning">
-                    <i class="fas fa-walking"></i> Nieuwe walk-in reservatie
-                </a>
-            </div>
-        </div>
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Tafel toewijzen
+        </h2>
+        <a asp-action="WalkInReservatie" class="btn-casa-gold">
+            <i class="fas fa-walking me-2"></i> Nieuwe walk-in
+        </a>
     </div>
 
-    <!-- Filter Section -->
-    <div class="card mb-4 shadow-sm">
-        <div class="card-header bg-primary text-white">
-            <h5 class="mb-0"><i class="fas fa-filter"></i> Filter reservaties</h5>
-        </div>
-        <div class="card-body">
-            <form method="get" asp-action="ReservatieLijst" id="filterForm">
-                <div class="row g-3">
-                    <div class="col-md-5">
-                        <label for="datum" class="form-label">Datum</label>
-                        <input type="date"
-                               class="form-control"
-                               id="datum"
-                               name="datum"
-                               value="@Model.GeselecteerdeDatum.ToString("yyyy-MM-dd")"
-                               required />
-                    </div>
-                    <div class="col-md-5">
-                        <label for="tijdslotId" class="form-label">Tijdslot</label>
-                        <select class="form-select" id="tijdslotId" name="tijdslotId" required>
-                            <option value="">-- Selecteer tijdslot --</option>
-                            @foreach (var tijdslot in Model.Tijdsloten)
-                            {
-                                <option value="@tijdslot.Id"
-                                        selected="@(tijdslot.Id == Model.GeselecteerdTijdslotId)">
-                                    @tijdslot.Naam
-                                </option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-search"></i> Toon reservaties
-                        </button>
-                    </div>
+    <div class="casa-card p-4 mb-5">
+        <h5 class="mb-3 text-muted text-uppercase small" style="letter-spacing: 1px;">Filter reservaties</h5>
+        <form method="get" asp-action="ReservatieLijst" id="filterForm">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-5">
+                    <label for="datum" class="casa-label">Datum</label>
+                    <input type="date"
+                           class="casa-input mb-0"
+                           id="datum"
+                           name="datum"
+                           value="@Model.GeselecteerdeDatum.ToString("yyyy-MM-dd")"
+                           required />
                 </div>
-            </form>
-        </div>
+
+                <div class="col-5">
+                    <label for="tijdslotId" class="casa-label">Tijdslot</label>
+                    <select class="form-select border-0 border-bottom rounded-0 shadow-none ps-0 mb-0"
+                            style="border-color: #ccc; padding-top: 5px; padding-bottom: 5px;"
+                            id="tijdslotId"
+                            name="tijdslotId"
+                            required>
+                        <option value="">-- Selecteer tijdslot --</option>
+                        @foreach (var tijdslot in Model.Tijdsloten)
+                        {
+                            <option value="@tijdslot.Id" selected="@(tijdslot.Id == Model.GeselecteerdTijdslotId)">
+                                @tijdslot.Naam
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-2">
+                    <button type="submit" class="btn btn-dark w-100 rounded-pill">
+                        <i class="fas fa-search me-2"></i> Toon
+                    </button>
+                </div>
+            </div>
+        </form>
     </div>
 
     @if (Model.GeselecteerdTijdslotId.HasValue)
     {
-        <!-- Statistieken -->
-        <div class="row mb-4">
+        <div class="row mb-4 g-4">
             <div class="col-md-3">
-                <div class="card shadow-sm border-primary">
-                    <div class="card-body text-center">
-                        <h3 class="display-4 text-primary">@Model.TotaalReservaties</h3>
-                        <p class="mb-0"><i class="fas fa-calendar-check"></i> Totaal reservaties</p>
-                    </div>
+                <div class="bg-white p-3 rounded shadow-sm border-start border-4 border-primary">
+                    <h3 class="fw-bold text-primary m-0">@Model.TotaalReservaties</h3>
+                    <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Totaal reservaties</small>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card shadow-sm border-warning">
-                    <div class="card-body text-center bg-warning bg-opacity-10">
-                        <h3 class="display-4 text-warning">@Model.ReservatiesZonderTafel</h3>
-                        <p class="mb-0"><i class="fas fa-exclamation-triangle"></i> Zonder tafel</p>
-                    </div>
+                <div class="bg-white p-3 rounded shadow-sm border-start border-4 border-warning">
+                    <h3 class="fw-bold text-warning m-0">@Model.ReservatiesZonderTafel</h3>
+                    <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Zonder tafel</small>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card shadow-sm border-info">
-                    <div class="card-body text-center bg-info bg-opacity-10">
-                        <h3 class="display-4 text-info">@Model.ReservatiesMetTafel</h3>
-                        <p class="mb-0"><i class="fas fa-chair"></i> Tafel toegewezen</p>
-                    </div>
+                <div class="bg-white p-3 rounded shadow-sm border-start border-4 border-info">
+                    <h3 class="fw-bold text-info m-0">@Model.ReservatiesMetTafel</h3>
+                    <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Tafel toegewezen</small>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card shadow-sm border-success">
-                    <div class="card-body text-center bg-success bg-opacity-10">
-                        <h3 class="display-4 text-success">@Model.ReservatiesIngecheckt</h3>
-                        <p class="mb-0"><i class="fas fa-check-circle"></i> Ingecheckt</p>
-                    </div>
+                <div class="bg-white p-3 rounded shadow-sm border-start border-4 border-success">
+                    <h3 class="fw-bold text-success m-0">@Model.ReservatiesIngecheckt</h3>
+                    <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Ingecheckt</small>
                 </div>
             </div>
         </div>
 
-        <!-- Reservaties Tabel -->
-        <div class="card shadow-sm">
-            <div class="card-header bg-secondary text-white">
-                <h5 class="mb-0">
-                    <i class="fas fa-list"></i>
-                    Reservaties voor @Model.GeselecteerdeDatum.ToString("dddd dd MMMM yyyy") - @Model.GeselecteerdTijdslotNaam
+        <div class="casa-card">
+            <div class="p-3 border-bottom bg-light">
+                <h5 class="m-0" style="color: var(--casa-green);">
+                    Reservaties voor @Model.GeselecteerdeDatum.ToString("dddd dd MMMM") - @Model.GeselecteerdTijdslotNaam
                 </h5>
             </div>
-            <div class="card-body p-0">
-                @if (Model.Reservaties.Any())
-                {
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th style="width: 30%">
-                                        <i class="fas fa-user"></i> Klant
-                                    </th>
-                                    <th style="width: 10%" class="text-center">
-                                        <i class="fas fa-users"></i> Personen
-                                    </th>
-                                    <th style="width: 20%">
-                                        <i class="fas fa-chair"></i> Tafels
-                                    </th>
-                                    <th style="width: 15%" class="text-center">
-                                        <i class="fas fa-info-circle"></i> Status
-                                    </th>
-                                    <th style="width: 25%" class="text-center">
-                                        <i class="fas fa-cog"></i> Acties
-                                    </th>
-                                    <th>
-                                        <a class="dropdown-item fw-bold" asp-controller="Bestellingenoverzicht" asp-action="Index" style="color: var(--tropica-accent);">
-                                            <i class="fas fa-receipt me-2"></i> Bestellingen
-                                        </a>
-                                    </th>
+
+            @if (Model.Reservaties.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table mb-0 casa-table align-middle">
+                        <thead class="casa-table-header">
+                            <tr>
+                                <th style="width: 25%">Klant</th>
+                                <th style="width: 10%" class="text-center">Personen</th>
+                                <th style="width: 20%">Tafels</th>
+                                <th style="width: 15%" class="text-center">Status</th>
+                                <th style="width: 30%" class="text-center">Acties</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var reservatie in Model.Reservaties)
+                            {
+                                <tr class="@(reservatie.IsAanwezig ? "bg-light" : "")">
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <strong class="text-dark">@reservatie.KlantNaam</strong>
+                                            <small class="text-muted">@reservatie.KlantEmail</small>
+                                            @if (!string.IsNullOrEmpty(reservatie.Opmerking))
+                                            {
+                                                <small class="text-warning mt-1"><i class="fas fa-comment me-1"></i> @reservatie.Opmerking</small>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-dark border fw-normal">@reservatie.AantalPersonen</span>
+                                    </td>
+                                    <td>
+                                        @if (reservatie.HeeftTafelToewijzing)
+                                        {
+                                            <span class="fw-bold text-dark">@reservatie.TafelNummers</span>
+                                            <small class="text-muted d-block">(@reservatie.AantalTafels tafels)</small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small fst-italic">Nog niet toegewezen</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="@reservatie.StatusClass rounded-pill px-3 py-1 small fw-bold">
+                                            @reservatie.StatusBadge
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            @if (!reservatie.IsAanwezig)
+                                            {
+                                                <a asp-action="WijsTafelToe" asp-route-id="@reservatie.Id"
+                                                   class="btn btn-sm rounded-pill fw-bold px-3 @(reservatie.HeeftTafelToewijzing ? "btn-outline-dark" : "btn-casa-gold")">
+                                                    <i class="fas @(reservatie.HeeftTafelToewijzing ? "fa-edit" : "fa-plus") me-1"></i>
+                                                    @(reservatie.HeeftTafelToewijzing ? "Wijzig" : "Wijs toe")
+                                                </a>
+                                            }
+
+                                            @if (reservatie.HeeftTafelToewijzing && !reservatie.IsAanwezig)
+                                            {
+                                                <a asp-action="CheckIn" asp-route-id="@reservatie.Id"
+                                                   class="btn btn-sm btn-success rounded-pill fw-bold px-3">
+                                                    <i class="fas fa-check me-1"></i> Check in
+                                                </a>
+                                            }
+
+                                            @if (reservatie.IsAanwezig)
+                                            {
+                                                <a class="btn btn-sm btn-link text-decoration-none fw-bold" asp-controller="Bestellingenoverzicht" asp-action="Index" style="color: var(--casa-gold);">
+                                                    <i class="fas fa-receipt"></i> Bestellingen
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var reservatie in Model.Reservaties)
-                                {
-                                    <tr class="@(reservatie.IsAanwezig ? "table-success" : reservatie.HeeftTafelToewijzing ? "table-info" : "")">
-                                        <td>
-                                            <div>
-                                                <strong class="d-block">
-                                                    <i class="fas fa-user-circle"></i> @reservatie.KlantNaam
-                                                </strong>
-                                                <small class="text-muted d-block">
-                                                    <i class="fas fa-envelope"></i> @reservatie.KlantEmail
-                                                </small>
-                                                @if (!string.IsNullOrEmpty(reservatie.Opmerking))
-                                                {
-                                                    <small class="text-primary d-block mt-1">
-                                                        <i class="fas fa-comment"></i>
-                                                        <em>@reservatie.Opmerking</em>
-                                                    </small>
-                                                }
-                                            </div>
-                                        </td>
-                                        <td class="text-center align-middle">
-                                            <span class="badge bg-dark fs-6">
-                                                @reservatie.AantalPersonen
-                                            </span>
-                                        </td>
-                                        <td class="align-middle">
-                                            @if (reservatie.HeeftTafelToewijzing)
-                                            {
-                                                <div>
-                                                    <span class="badge bg-primary me-1">
-                                                        @reservatie.AantalTafels
-                                                        @(reservatie.AantalTafels == 1 ? "tafel" : "tafels")
-                                                    </span>
-                                                    <br />
-                                                    <strong>@reservatie.TafelNummers</strong>
-                                                </div>
-                                            }
-                                            else
-                                            {
-                                                <span class="text-muted">
-                                                    <i class="fas fa-times-circle"></i> Geen tafel toegewezen
-                                                </span>
-                                            }
-                                        </td>
-                                        <td class="text-center align-middle">
-                                            <span class="@reservatie.StatusClass">
-                                                @reservatie.StatusBadge
-                                            </span>
-                                        </td>
-                                        <td class="text-center align-middle">
-                                            <div class="btn-group" role="group">
-                                                @if (!reservatie.IsAanwezig)
-                                                {
-                                                    <a asp-action="WijsTafelToe"
-                                                       asp-route-id="@reservatie.Id"
-                                                       class="btn btn-sm @(reservatie.HeeftTafelToewijzing ? "btn-outline-primary" : "btn-primary")">
-                                                        <i class="fas @(reservatie.HeeftTafelToewijzing ? "fa-edit" : "fa-plus")"></i>
-                                                        @(reservatie.HeeftTafelToewijzing ? "Wijzig" : "Wijs toe")
-                                                    </a>
-                                                }
-
-                                                @if (reservatie.HeeftTafelToewijzing && !reservatie.IsAanwezig)
-                                                {
-                                                    <a asp-action="CheckIn"
-                                                       asp-route-id="@reservatie.Id"
-                                                       class="btn btn-sm btn-success">
-                                                        <i class="fas fa-check"></i> Check in
-                                                    </a>
-                                                }
-
-                                                @if (reservatie.IsAanwezig)
-                                                {
-                                                    <span class="btn btn-sm btn-success disabled">
-                                                        <i class="fas fa-user-check"></i> Aanwezig
-                                                    </span>
-                                                }
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <a class="dropdown-item fw-bold" asp-controller="Bestellingenoverzicht" asp-action="Index" style="color: var(--tropica-accent);">
-                                                <i class="fas fa-receipt me-2"></i> Bestellingen
-                                            </a>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                }
-                else
-                {
-                    <div class="text-center py-5">
-                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-                        <p class="text-muted">Geen reservaties gevonden voor deze datum en tijdslot.</p>
-                    </div>
-                }
-            </div>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-chair fa-3x text-muted mb-3 opacity-25"></i>
+                    <p class="text-muted">Geen reservaties gevonden voor dit tijdslot.</p>
+                </div>
+            }
         </div>
     }
     else
     {
-        <div class="alert alert-info" role="alert">
-            <i class="fas fa-info-circle"></i>
-            Selecteer een datum en tijdslot om de reservaties te bekijken.
+        <div class="alert alert-light border text-center py-5 shadow-sm rounded-3">
+            <h4 class="text-muted mb-3">Kies een datum en tijdslot</h4>
+            <p class="text-muted">Gebruik de filters hierboven om de reservaties te laden.</p>
         </div>
     }
 </div>
@@ -257,4 +204,3 @@
         });
     </script>
 }
-

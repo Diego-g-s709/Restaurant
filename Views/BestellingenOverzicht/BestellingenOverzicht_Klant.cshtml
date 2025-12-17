@@ -1,32 +1,55 @@
-﻿
-@model IEnumerable<Restaurant.Models.Bestelling>
+﻿@model IEnumerable<Restaurant.Models.Bestelling>
 
-   @* KLANT *@
 @{
     ViewData["Title"] = "Mijn bestellingen";
 }
 
-<h1>Mijn bestellingen</h1>
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Mijn bestellingen
+        </h2>
+    </div>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Product</th>
-            <th>Aantal</th>
-            <th>Datum bestelling</th>
-            <th>Status</th>
-
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var b in Model)
-        {
-            <tr>
-                <td>@b.Product.Naam</td>
-                <td>@b.Aantal</td>
-                <td>@b.TijdstipBestelling</td>
-                <td>@b.Status?.Naam </td>
-            </tr>
-        }
-    </tbody>
-</table>
+    <div class="casa-card">
+        <table class="table mb-0 casa-table">
+            <thead class="casa-table-header">
+                <tr>
+                    <th>Product</th>
+                    <th>Aantal</th>
+                    <th>Datum bestelling</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="4" class="text-center p-4 text-muted">Je hebt nog geen bestellingen geplaatst.</td></tr>
+                }
+                else
+                {
+                    @foreach (var b in Model)
+                    {
+                        <tr>
+                            <td><strong>@b.Product.Naam</strong></td>
+                            <td>
+                                <span class="badge bg-light text-dark border fw-normal px-3">@b.Aantal</span>
+                            </td>
+                            <td>@b.TijdstipBestelling?.ToString("dd-MM-yyyy HH:mm")</td>
+                            <td>
+                                @if (b.Status?.Naam == "Klaar" || b.Status?.Naam == "Geleverd")
+                                {
+                                    <span class="badge bg-success rounded-pill fw-normal px-3">@b.Status?.Naam</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark rounded-pill fw-normal px-3">@b.Status?.Naam</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

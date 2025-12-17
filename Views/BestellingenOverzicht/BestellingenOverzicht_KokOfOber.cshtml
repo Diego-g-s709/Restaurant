@@ -37,9 +37,8 @@
                     <th>Tafel</th>
                     <th>Product</th>
                     <th>Aantal</th>
-                    <th>Opmerking</th>
-                    <th>Status</th>
-                    <th class="text-end">Tijdstip</th>
+                    <th>Actie</th>
+                    <th class="text-end">Tijd</th>
                 </tr>
             </thead>
             <tbody>
@@ -59,18 +58,6 @@
                         <td>Tafel @string.Join(", ", g.TafelNummers)</td>
                         <td>@g.ProductNaam</td>
                         <td><span class="badge bg-light text-dark border px-2">@g.Aantal</span></td>
-
-                        <td class="opmerking-cell">
-                            <span class="opmerking-icon"
-                                  data-bs-toggle="modal"
-                                  data-bs-target="#opmerkingViewModal"
-                                  onclick="showOpmerking('@Html.Raw(HttpUtility.JavaScriptStringEncode(g.Opmerking ?? ""))')">
-                                <i class="fas fa-comment-alt
-            @(string.IsNullOrWhiteSpace(g.Opmerking) ? "text-secondary" : "text-success")">
-                                </i>
-                            </span>
-
-
                         <td>
                             <form asp-action="UpdateStatus" method="post">
                                 <input type="hidden" name="bestellingId" value="@huidige.Id" />
@@ -86,7 +73,7 @@
         </table>
     </div>
 
-    @* ===================== STATUS 2 ===================== *@
+
     <div class="mb-3 mt-5">
         <h3 class="m-0" style="font-family: var(--font-script); font-size: 2.5rem; color: var(--casa-green);">
             Klaar om te serveren
@@ -104,8 +91,7 @@
                     <th>Tafel</th>
                     <th>Product</th>
                     <th>Aantal</th>
-                    <th>Opmerking</th>
-                    <th>Status</th>
+                    <th>Actie</th>
                     <th class="text-end">Tijd</th>
                 </tr>
             </thead>
@@ -126,18 +112,6 @@
                         <td>Tafel @string.Join(", ", g.TafelNummers)</td>
                         <td>@g.ProductNaam</td>
                         <td><span class="badge bg-light text-dark border px-2">@g.Aantal</span></td>
-
-                        <td class="opmerking-cell">
-                            <span class="opmerking-icon"
-                                  data-bs-toggle="modal"
-                                  data-bs-target="#opmerkingViewModal"
-                                  onclick="showOpmerking('@Html.Raw(HttpUtility.JavaScriptStringEncode(g.Opmerking ?? ""))')">
-                                <i class="fas fa-comment-alt
-            @(string.IsNullOrWhiteSpace(g.Opmerking) ? "text-secondary" : "text-success")">
-                                </i>
-                            </span>
-                        </td>
-
                         <td>
                             <form asp-action="UpdateStatus" method="post">
                                 <input type="hidden" name="bestellingId" value="@huidige.Id" />
@@ -153,7 +127,7 @@
         </table>
     </div>
 
-    @* ===================== STATUS 3 ===================== *@
+
     <div class="mb-3 mt-5">
         <h3 class="m-0" style="font-family: var(--font-script); font-size: 2.5rem; color: var(--casa-green);">
             Recent Geleverd
@@ -171,7 +145,6 @@
                     <th>Tafel</th>
                     <th>Product</th>
                     <th>Aantal</th>
-                    <th>Opmerking</th>
                     <th>Status</th>
                     <th class="text-end">Tijd</th>
                 </tr>
@@ -189,18 +162,6 @@
                         <td>Tafel @string.Join(", ", g.TafelNummers)</td>
                         <td>@g.ProductNaam</td>
                         <td>@g.Aantal</td>
-
-                        <td class="opmerking-cell">
-                            <span class="opmerking-icon"
-                                  data-bs-toggle="modal"
-                                  data-bs-target="#opmerkingViewModal"
-                                  onclick="showOpmerking('@Html.Raw(HttpUtility.JavaScriptStringEncode(g.Opmerking ?? ""))')">
-                                <i class="fas fa-comment-alt
-            @(string.IsNullOrWhiteSpace(g.Opmerking) ? "text-secondary" : "text-success")">
-                                </i>
-                            </span>
-                        </td>
-
                         <td><span class="badge bg-secondary rounded-pill">Geleverd</span></td>
                         <td class="text-end text-muted small">@huidige.TijdstipBestelling?.ToString("HH:mm")</td>
                     </tr>
@@ -209,31 +170,3 @@
         </table>
     </div>
 </div>
-
-@* ===================== MODAL (READONLY) ===================== *@
-<div class="modal fade" id="opmerkingViewModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Opmerking</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <textarea id="opmerkingViewText" class="form-control" rows="4" readonly></textarea>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Sluiten</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-@section Scripts {
-    <script>
-        function showOpmerking(text) {
-            document.getElementById("opmerkingViewText").value = text || "Geen opmerking";
-        }
-    </script>
-}
-
-}

@@ -4,59 +4,75 @@
     ViewData["Title"] = "Tafels Overzicht";
 }
 
-<h1 class="mt-4">Tafels overzicht</h1>
+<div class="container py-5">
 
-<div class="mb-3">
-    <a asp-action="Create" class="btn btn-primary">
-        <i class="fas fa-plus"></i> Nieuwe tafel
-    </a>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Tafels overzicht
+        </h2>
+        <a asp-action="Create" class="btn-casa-gold">
+            <i class="fas fa-plus me-2"></i> Nieuwe tafel
+        </a>
+    </div>
+
+    <div class="casa-card">
+        <table class="table mb-0 casa-table align-middle">
+            <thead class="casa-table-header">
+                <tr>
+                    <th>Tafel nummer</th>
+                    <th class="text-center">Capaciteit</th>
+                    <th class="text-center">Min. Personen</th>
+                    <th>Status</th>
+                    <th>QR-code</th>
+                    <th class="text-end">Acties</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr class="@(t.Actief ? "" : "row-inactive")">
+                        <td>
+                            <strong class="fs-5">@t.TafelNummer</strong>
+                        </td>
+                        <td class="text-center">
+                            <i class="fas fa-users text-muted me-1"></i> @t.AantalPersonen
+                        </td>
+                        <td class="text-center text-muted">
+                            @t.MinAantalPersonen
+                        </td>
+                        <td>
+                            @if (t.Actief)
+                            {
+                                <span class="badge bg-success rounded-pill fw-normal px-3">Actief</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary rounded-pill fw-normal px-3">Inactief</span>
+                            }
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(t.QrBarcode))
+                            {
+                                <span class="text-truncate d-inline-block" style="max-width: 150px;" title="@t.QrBarcode">
+                                    <i class="fas fa-qrcode me-1"></i> @t.QrBarcode
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small fst-italic">Geen</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@t.Id" class="btn-icon btn-edit" title="Bewerken">
+                                <i class="fas fa-pen"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@t.Id" class="btn-icon btn-delete" title="Verwijderen">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
-
-<table class="table table-striped table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Tafel nummer</th>
-            <th>Aantal personen</th>
-            <th>Minimum personen</th>
-            <th>Actief</th>
-            <th>QR-code</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var t in Model)
-        {
-            <tr>
-                <td>@t.TafelNummer</td>
-                <td>@t.AantalPersonen</td>
-                <td>@t.MinAantalPersonen</td>
-                <td>
-                    @if (t.Actief)
-                    {
-                        <span class="badge bg-success">Actief</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-secondary">Inactief</span>
-                    }
-                </td>
-
-                <td>
-                    @if (!string.IsNullOrEmpty(t.QrBarcode))
-                    {
-                        <span>@t.QrBarcode</span>
-                    }
-                    else
-                    {
-                        <em class="text-muted">Geen</em>
-                    }
-                </td>
-
-                <td class="text-end">
-                    <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-warning"><i class="fa-solid fa-pen-to-square"></i></a>
-                    <a asp-action="Delete" asp-route-id="@t.Id" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash-can"></i></a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>

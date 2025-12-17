@@ -132,9 +132,17 @@
                                     </i>
                                 </span>
 
-                                <form method="post" asp-action="VerwijderUitCart" class="m-0 p-0 ms-2">
+                                <form method="post" asp-action="VerwijderUitCart" class="m-0 p-0">
                                     <input type="hidden" name="productId" value="@b.ProductId" />
                                     <input type="hidden" name="TypeId" value="@Model.TypeId" />
+                                    @for (int i = 0; i < Model.Bestellingen.Count; i++)
+                                    {
+                                        <input type="hidden" name="Bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
+                                        <input type="hidden" name="Bestellingen[@i].ProductNaam" value="@Model.Bestellingen[i].ProductNaam" />
+                                        <input type="hidden" name="Bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
+                                        <input type="hidden" name="Bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
+                                    }
+
                                     <button type="submit" class="btn btn-sm text-danger p-0 border-0 bg-transparent">
                                         <i class="fas fa-minus-circle"></i>
                                     </button>
@@ -170,7 +178,6 @@
                         <input type="hidden" name="bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
                         <input type="hidden" name="bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
                         <input type="hidden" name="bestellingen[@i].ReservatieId" value="@Model.Bestellingen[i].ReservatieId" />
-                        <input type="hidden" id="opmerking-@i" name="Bestellingen[@i].Opmerking" value="@Model.Bestellingen[i].Opmerking" />
                     }
 
                     <button type="submit" class="btn-casa-gold w-100 py-2">

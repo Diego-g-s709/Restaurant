@@ -87,5 +87,41 @@
                 .ThenBy(c => c.Naam)
                 .ToListAsync();
         }
+
+        public async Task<IEnumerable<Product>> GetAllGerechtenWithCategorieAsync()
+        {
+            return await _context.Producten
+                .Include(p => p.Categorie)
+                    .ThenInclude(c => c.Type)
+                .Include(p => p.PrijsProducten)
+                .Where(p => p.Categorie.TypeId != 1)
+                .OrderBy(p => p.Categorie.Type.Naam)
+                .ThenBy(p => p.Categorie.Naam)
+                .ThenBy(p => p.Naam)
+                .ToListAsync();
+        }
+
+        public async Task<bool> GerechtNaamBestaat(string naam, int? excludeId = null)
+        {
+            var query = _context.Producten
+                .Include(p => p.Categorie)
+                .Where(p => p.Naam.ToLower() == naam.ToLower()
+                         && p.Categorie.TypeId != 1);
+
+            if (excludeId.HasValue)
+                query = query.Where(p => p.Id != excludeId.Value);
+
+            return await query.AnyAsync();
+        }
+
+        public async Task<IEnumerable<Categorie>> GetGerechtenCategorieen()
+        {
+            return await _context.Categorien
+                .Include(c => c.Type)
+                .Where(c => c.Actief && c.TypeId != 1)
+                .OrderBy(c => c.Type.Naam)
+                .ThenBy(c => c.Naam)
+                .ToListAsync();
+        }
     }
 }
