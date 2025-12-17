@@ -221,6 +221,13 @@ body {
     margin-bottom: 20px;
 }
 
+    .btn-arrow:hover {
+        background-color: var(--casa-green);
+        color: var(--casa-white) !important;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
 .about-section {
     background-color: var(--casa-green);
     color: white;
