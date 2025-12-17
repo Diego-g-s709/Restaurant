@@ -160,6 +160,12 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.Categorie, opt => opt.Ignore())
                 .ForMember(dest => dest.PrijsProducten, opt => opt.Ignore())
                 .ForMember(dest => dest.Bestellingen, opt => opt.Ignore());
+
+            //Bestelling
+
+            CreateMap<Bestelling, BestellingViewModel>()
+                .ForMember(dest => dest.Opmerking, opt => opt.MapFrom(src => src.Opmerking));
+
             // categorie
             CreateMap<Categorie, CategorieViewModel>()
             .ForMember(dest => dest.TypeNaam, opt => opt.MapFrom(src => src.Type.Naam))

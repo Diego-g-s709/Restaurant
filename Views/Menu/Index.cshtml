@@ -1,124 +1,234 @@
-﻿@{
-    ViewData["Title"] = "Menu Page";
-}
-@model MenuViewModel
+﻿@model MenuViewModel
 
 @{
+    ViewData["Title"] = "Menu Page";
     var canOrder = ViewBag.CanOrder ?? false;
 }
 
-<div class="d-flex justify-content-center">
-    <h1 class="hero-title">Menu</h1>
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Menu
+        </h2>
+    </div>
+
+    <div class="casa-card p-4 mb-5">
+        <form method="get">
+            <div class="row align-items-end">
+                <div class="col-md-4">
+                    <label for="TypeId" class="casa-label">Filter op categorie</label>
+                    <select id="TypeId" name="TypeId" class="form-select border-0 border-bottom rounded-0 shadow-none ps-0"
+                            style="border-color: #ccc;" onchange="this.form.submit()">
+                        <option value="">-- Toon alles --</option>
+                        @foreach (var type in (IEnumerable<dynamic>)ViewBag.Types)
+                        {
+                            <option value="@type.Id" selected="@(Model.TypeId == type.Id)">
+                                @type.Naam
+                            </option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="casa-card">
+        <div class="table-responsive">
+            <table class="table mb-0 casa-table align-middle">
+                <thead class="casa-table-header">
+                    <tr>
+                        <th style="width: 20%;">Naam</th>
+                        <th style="width: 15%;">Categorie</th>
+                        <th style="width: 10%;">Prijs</th>
+                        <th style="width: 25%;">Beschrijving</th>
+                        <th style="width: 15%;">Allergenen</th>
+                        <th style="width: 5%;" class="text-center">Suggestie</th>
+                        @if (canOrder)
+                        {
+                            <th style="width: 10%;" class="text-end">Bestel</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.Producten)
+                    {
+                        <tr>
+                            <td><strong>@product.Naam</strong></td>
+                            <td><span class="badge bg-info text-white">@product.CategorieNaam</span></td>
+                            <td class="fw-bold text-dark">€@(product.Prijs.HasValue? product.Prijs.Value.ToString("F2") : "-")</td>
+                            <td class="text-muted small">@product.Beschrijving</td>
+                            <td class="text-muted small">@product.AllergenenInfo</td>
+                            <td class="text-center">
+                                @if (product.IsSuggestie)
+                                {
+                                    <i class="fas fa-star text-warning" title="Chef's Suggestie"></i>
+                                }
+                            </td>
+
+                            @if (canOrder)
+                            {
+                                <td class="text-end">
+                                    <form method="post" asp-action="Index">
+                                        <input type="hidden" name="productId" value="@product.Id" />
+                                        <input type="hidden" name="productNaam" value="@product.Naam" />
+                                        <input type="hidden" name="prijs" value="@(product.Prijs ?? 0)" />
+                                        <input type="hidden" name="TypeId" value="@Model.TypeId" />
+
+                                        @* Behoud bestaande bestellingen in hidden fields *@
+                                        @for (int i = 0; i < Model.Bestellingen.Count; i++)
+                                        {
+                                            <input type="hidden" name="Bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
+                                            <input type="hidden" name="Bestellingen[@i].ProductNaam" value="@Model.Bestellingen[i].ProductNaam" />
+                                            <input type="hidden" name="Bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
+                                            <input type="hidden" name="Bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
+                                        }
+
+                                        <button type="submit" class="btn-icon btn-activate" title="Toevoegen">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
-
-<form method="get" class="mb-3">
-    <select id="TypeId" name="TypeId" class="form-select" style="width:250px; margin-left:20px;" onchange="this.form.submit()">
-        <option value="">-- Menu --</option>
-
-        @foreach (var type in (IEnumerable<dynamic>)ViewBag.Types)
-        {
-            <option value="@type.Id"
-                    selected="@(Model.TypeId == type.Id)">
-                @type.Naam
-            </option>
-        }
-    </select>
-</form>
-
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Naam</th>
-            <th>Categorie</th>
-            <th>Prijs</th>
-            <th>Beschrijving</th>
-            <th>Allergenen</th>
-            <th>Suggestie</th>
-            @if (canOrder)
-            {
-                <th>Actie</th>
-            }
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var product in Model.Producten)
-        {
-            <tr>
-                <td>@product.Naam</td>
-                <td>@product.CategorieNaam</td>
-                <td>@(product.Prijs.HasValue? product.Prijs.Value.ToString("0.00") : "-")</td>
-                <td>@product.Beschrijving</td>
-                <td>@product.AllergenenInfo</td>
-                <td>@(product.IsSuggestie ? "Ja" : "Nee")</td>
-
-                @* Toon + knop alleen als canOrder *@
-                @if (canOrder)
-                {
-                    <td>
-                        <form method="post" asp-action="Index">
-                            <input type="hidden" name="productId" value="@product.Id" />
-                            <input type="hidden" name="productNaam" value="@product.Naam" />
-                            <input type="hidden" name="prijs" value="@(product.Prijs ?? 0)" />
-
-                            <!-- Huidige filter meenemen -->
-                            <input type="hidden" name="TypeId" value="@Model.TypeId" />
-
-                            @for (int i = 0; i < Model.Bestellingen.Count; i++)
-                            {
-                                <input type="hidden" name="Bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
-                                <input type="hidden" name="Bestellingen[@i].ProductNaam" value="@Model.Bestellingen[i].ProductNaam" />
-                                <input type="hidden" name="Bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
-                                <input type="hidden" name="Bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
-                            }
-                            <button type="submit" class="btn btn-success btn-sm">+</button>
-                        </form>
-                    </td>
-                }
-            </tr>
-        }
-    </tbody>
-</table>
-
-@* Toon winkelwagen alleen als canOrder *@
 @if (canOrder)
 {
-    <div class="card" style="position:fixed; top:100px; right:20px; width:250px; z-index:1000;">
-        <div class="card-header bg-primary text-white">Overzicht Bestellingen</div>
-        <ul class="list-group list-group-flush">
-            @if (Model.Bestellingen != null && Model.Bestellingen.Any())
-            {
-                @foreach (var b in Model.Bestellingen)
+    <div class="card shadow-lg border-0" style="position:fixed; top:120px; right:30px; width:300px; z-index:1040; border-radius: 15px; overflow: hidden;">
+        <div class="card-header text-white d-flex justify-content-between align-items-center" style="background-color: var(--casa-green);">
+            <h5 class="mb-0" style="font-family: var(--font-body); font-size: 1rem;"><i class="fas fa-shopping-basket me-2"></i> Bestelling</h5>
+            <span class="badge bg-white text-dark rounded-pill">@Model.Bestellingen.Sum(x => x.Aantal)</span>
+        </div>
+
+        <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
+            <ul class="list-group list-group-flush">
+                @if (Model.Bestellingen != null && Model.Bestellingen.Any())
                 {
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        <span>@b.ProductNaam x @b.Aantal - €@(b.Prijs* b.Aantal)</span>
-                        <form method="post" asp-action="VerwijderUitCart" class="m-0 p-0">
-                            <input type="hidden" name="productId" value="@b.ProductId" />
-                            <button type="submit" class="btn btn-danger btn-sm">-</button>
-                        </form>
+                    @for (int i = 0; i < Model.Bestellingen.Count; i++)
+                    {
+                        var b = Model.Bestellingen[i];
+                        <li class="list-group-item d-flex justify-content-between align-items-center border-bottom-0">
+                            <div>
+                                <div class="fw-bold text-dark">@b.ProductNaam</div>
+                                <small class="text-muted">@b.Aantal x €@b.Prijs.ToString("F2")</small>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="fw-bold me-2 text-dark">€@((b.Prijs * b.Aantal).ToString("F2"))</span>
+
+                                <!-- Comment icon outside form -->
+                                <span class="ms-2"
+                                      style="cursor:pointer;"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#opmerkingModal"
+                                      onclick="openOpmerkingModal(@i, event)">
+                                    <i class="fas fa-comment-alt me-2
+                                                                       @(string.IsNullOrWhiteSpace(b.Opmerking) ? "text-secondary" : "text-success")">
+                                    </i>
+                                </span>
+
+                                <form method="post" asp-action="VerwijderUitCart" class="m-0 p-0 ms-2">
+                                    <input type="hidden" name="productId" value="@b.ProductId" />
+                                    <input type="hidden" name="TypeId" value="@Model.TypeId" />
+                                    <button type="submit" class="btn btn-sm text-danger p-0 border-0 bg-transparent">
+                                        <i class="fas fa-minus-circle"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    }
+                    <li class="list-group-item bg-light border-top">
+                        <div class="d-flex justify-content-between fw-bold text-dark">
+                            <span>Totaal:</span>
+                            <span style="color: var(--casa-green);">€@Model.Bestellingen.Sum(b => b.Prijs * b.Aantal).ToString("F2")</span>
+                        </div>
                     </li>
                 }
-            }
-            else
-            {
-                <li class="list-group-item">Nog geen bestellingen</li>
-            }
-        </ul>
+                else
+                {
+                    <li class="list-group-item text-center text-muted py-4">
+                        <i class="fas fa-utensils mb-2"></i><br>
+                        Nog geen items toegevoegd
+                    </li>
+                }
+            </ul>
+        </div>
 
         @if (Model.Bestellingen != null && Model.Bestellingen.Any())
         {
-            <form asp-action="PlaatsBestelling" asp-controller="Menu" method="post" class="p-2">
-                @for (int i = 0; i < Model.Bestellingen.Count; i++)
-                {
-                    <input type="hidden" name="bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
-                    <input type="hidden" name="bestellingen[@i].ProductNaam" value="@Model.Bestellingen[i].ProductNaam" />
-                    <input type="hidden" name="bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
-                    <input type="hidden" name="bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
-                    <input type="hidden" name="bestellingen[@i].ReservatieId" value="@Model.Bestellingen[i].ReservatieId" />
-                }
+            <div class="p-3 bg-white border-top">
+                <form asp-action="PlaatsBestelling" asp-controller="Menu" method="post">
+                    @for (int i = 0; i < Model.Bestellingen.Count; i++)
+                    {
+                        <input type="hidden" name="bestellingen[@i].ProductId" value="@Model.Bestellingen[i].ProductId" />
+                        <input type="hidden" name="bestellingen[@i].ProductNaam" value="@Model.Bestellingen[i].ProductNaam" />
+                        <input type="hidden" name="bestellingen[@i].Aantal" value="@Model.Bestellingen[i].Aantal" />
+                        <input type="hidden" name="bestellingen[@i].Prijs" value="@Model.Bestellingen[i].Prijs" />
+                        <input type="hidden" name="bestellingen[@i].ReservatieId" value="@Model.Bestellingen[i].ReservatieId" />
+                        <input type="hidden" id="opmerking-@i" name="Bestellingen[@i].Opmerking" value="@Model.Bestellingen[i].Opmerking" />
+                    }
 
-                <button type="submit" class="btn btn-success w-100">Plaats bestelling</button>
-            </form>
+                    <button type="submit" class="btn-casa-gold w-100 py-2">
+                        PLAATS BESTELLING <i class="fas fa-arrow-right ms-1"></i>
+                    </button>
+                </form>
+            </div>
         }
     </div>
+
+    <!-- Modal (buiten overlay) -->
+    <div class="modal fade" id="opmerkingModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Opmerking toevoegen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="opmerkingTextarea" class="form-control" rows="4"></textarea>
+                    <input type="hidden" id="currentIndex" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuleren</button>
+                    <button type="button" class="btn btn-primary" onclick="saveOpmerking()">Opslaan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+            function openOpmerkingModal(index, event) {
+                event.preventDefault(); // voorkom form submit
+                const input = document.getElementById(`opmerking-${index}`);
+                document.getElementById("opmerkingTextarea").value = input?.value || "";
+                document.getElementById("currentIndex").value = index;
+            }
+
+            function saveOpmerking() {
+                const index = document.getElementById("currentIndex").value;
+                const text = document.getElementById("opmerkingTextarea").value;
+
+                const input = document.getElementById(`opmerking-${index}`);
+                input.value = text;
+
+                const icon = document.querySelector(`[onclick="openOpmerkingModal(${index}, event)"] i`);
+                icon.classList.toggle("text-success", text.trim() !== "");
+                icon.classList.toggle("text-secondary", text.trim() === "");
+
+                fetch('/Menu/UpdateOpmerking', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ index: index, opmerking: text })
+                });
+
+                bootstrap.Modal.getInstance(document.getElementById("opmerkingModal")).hide();
+            }
+        </script>
+    }
 }
