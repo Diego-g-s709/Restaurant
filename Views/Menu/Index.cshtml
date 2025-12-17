@@ -98,10 +98,9 @@
     </div>
 </div>
 
-@* Winkelwagen Overlay *@
 @if (canOrder)
 {
-    <div class="card shadow-lg border-0" style="position:fixed; top:120px; right:30px; width:300px; z-index:1000; border-radius: 15px; overflow: hidden;">
+    <div class="card shadow-lg border-0" style="position:fixed; top:120px; right:30px; width:300px; z-index:1040; border-radius: 15px; overflow: hidden;">
         <div class="card-header text-white d-flex justify-content-between align-items-center" style="background-color: var(--casa-green);">
             <h5 class="mb-0" style="font-family: var(--font-body); font-size: 1rem;"><i class="fas fa-shopping-basket me-2"></i> Bestelling</h5>
             <span class="badge bg-white text-dark rounded-pill">@Model.Bestellingen.Sum(x => x.Aantal)</span>
@@ -111,8 +110,9 @@
             <ul class="list-group list-group-flush">
                 @if (Model.Bestellingen != null && Model.Bestellingen.Any())
                 {
-                    @foreach (var b in Model.Bestellingen)
+                    @for (int i = 0; i < Model.Bestellingen.Count; i++)
                     {
+                        var b = Model.Bestellingen[i];
                         <li class="list-group-item d-flex justify-content-between align-items-center border-bottom-0">
                             <div>
                                 <div class="fw-bold text-dark">@b.ProductNaam</div>
@@ -120,6 +120,18 @@
                             </div>
                             <div class="d-flex align-items-center">
                                 <span class="fw-bold me-2 text-dark">€@((b.Prijs * b.Aantal).ToString("F2"))</span>
+
+                                <!-- Comment icon outside form -->
+                                <span class="ms-2"
+                                      style="cursor:pointer;"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#opmerkingModal"
+                                      onclick="openOpmerkingModal(@i, event)">
+                                    <i class="fas fa-comment-alt me-2
+                                                                       @(string.IsNullOrWhiteSpace(b.Opmerking) ? "text-secondary" : "text-success")">
+                                    </i>
+                                </span>
+
                                 <form method="post" asp-action="VerwijderUitCart" class="m-0 p-0">
                                     <input type="hidden" name="productId" value="@b.ProductId" />
                                     <input type="hidden" name="TypeId" value="@Model.TypeId" />
@@ -175,4 +187,55 @@
             </div>
         }
     </div>
+
+    <!-- Modal (buiten overlay) -->
+    <div class="modal fade" id="opmerkingModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Opmerking toevoegen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="opmerkingTextarea" class="form-control" rows="4"></textarea>
+                    <input type="hidden" id="currentIndex" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuleren</button>
+                    <button type="button" class="btn btn-primary" onclick="saveOpmerking()">Opslaan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+            function openOpmerkingModal(index, event) {
+                event.preventDefault(); // voorkom form submit
+                const input = document.getElementById(`opmerking-${index}`);
+                document.getElementById("opmerkingTextarea").value = input?.value || "";
+                document.getElementById("currentIndex").value = index;
+            }
+
+            function saveOpmerking() {
+                const index = document.getElementById("currentIndex").value;
+                const text = document.getElementById("opmerkingTextarea").value;
+
+                const input = document.getElementById(`opmerking-${index}`);
+                input.value = text;
+
+                const icon = document.querySelector(`[onclick="openOpmerkingModal(${index}, event)"] i`);
+                icon.classList.toggle("text-success", text.trim() !== "");
+                icon.classList.toggle("text-secondary", text.trim() === "");
+
+                fetch('/Menu/UpdateOpmerking', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ index: index, opmerking: text })
+                });
+
+                bootstrap.Modal.getInstance(document.getElementById("opmerkingModal")).hide();
+            }
+        </script>
+    }
 }
