@@ -1,0 +1,124 @@
+﻿@model Restaurant.ViewModels.ContactViewModel
+
+@{
+    ViewData["Title"] = "Contact";
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Contacteer ons
+        </h2>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4">
+            <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            <div class="casa-card p-5 h-100">
+                <h4 class="mb-4" style="color: var(--casa-green);">Stuur ons een bericht</h4>
+
+                <form asp-action="Contact" method="post">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label asp-for="Naam" class="casa-label">Naam *</label>
+                            <input asp-for="Naam" class="casa-input" placeholder="Uw naam" />
+                            <span asp-validation-for="Naam" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label asp-for="Telefoon" class="casa-label">Telefoon</label>
+                            <input asp-for="Telefoon" class="casa-input" placeholder="Optioneel" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Email" class="casa-label">Email *</label>
+                        <input asp-for="Email" class="casa-input" placeholder="naam@voorbeeld.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Bericht" class="casa-label">Uw bericht *</label>
+                        <textarea asp-for="Bericht" class="casa-input" rows="5" placeholder="Waarmee kunnen we u helpen?"></textarea>
+                        <span asp-validation-for="Bericht" class="text-danger small"></span>
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <button type="submit" class="btn-casa-gold px-5 py-2">
+                            <i class="fas fa-paper-plane me-2"></i> VERZENDEN
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5 mb-4">
+            <div class="casa-card p-5 h-100" style="background-color: var(--casa-green); color: white;">
+                <h3 class="mb-4" style="font-family: var(--font-script); font-size: 2.5rem; color: var(--casa-gold);">
+                    Casa Tapas
+                </h3>
+
+                <div class="mb-4">
+                    <h5 class="fw-bold" style="color: var(--casa-gold);">Adres</h5>
+                    <p class="mb-0"><i class="fas fa-map-marker-alt me-2"></i> Grote Markt 12</p>
+                    <p class="mb-0 ms-4">2000 Antwerpen</p>
+                </div>
+
+                <div class="mb-4">
+                    <h5 class="fw-bold" style="color: var(--casa-gold);">Contact</h5>
+                    <p class="mb-2">
+                        <a href="tel:+3231234567" class="text-white text-decoration-none">
+                            <i class="fas fa-phone-alt me-2"></i> +32 3 123 45 67
+                        </a>
+                    </p>
+                    <p class="mb-0">
+                        <a href="mailto:info@casatapas.be" class="text-white text-decoration-none">
+                            <i class="fas fa-envelope me-2"></i> info@casatapas.be
+                        </a>
+                    </p>
+                </div>
+
+                <div class="mb-4">
+                    <h5 class="fw-bold" style="color: var(--casa-gold);">Openingsuren</h5>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Ma - Do:</span>
+                        <span>17:00 - 23:00</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Vr - Za:</span>
+                        <span>17:00 - 00:00</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Zondag:</span>
+                        <span>Gesloten</span>
+                    </div>
+                </div>
+
+                <div class="mt-5 text-center">
+                    <a href="#" class="text-white me-3 fs-4"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="text-white me-3 fs-4"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-white fs-4"><i class="fab fa-tripadvisor"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
