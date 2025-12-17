@@ -4,79 +4,70 @@
     ViewData["Title"] = "Check-in";
 }
 
-<div class="container mt-4">
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Check-in bevestiging
+        </h2>
+    </div>
+
     <div class="row justify-content-center">
         <div class="col-md-8">
-            <div class="card shadow-lg">
-                <div class="card-header bg-success text-white text-center">
-                    <h3 class="mb-0"><i class="fas fa-check-circle"></i> Check-in bevestiging</h3>
-                </div>
-                <div class="card-body">
-                    <div class="alert alert-info">
-                        <i class="fas fa-info-circle"></i>
-                        Controleer de reservatiegegevens en bevestig de check-in.
-                    </div>
+            <div class="casa-card p-5">
 
-                    <!-- Reservatie Details -->
-                    <div class="row mb-4">
-                        <div class="col-12">
-                            <h5 class="border-bottom pb-2"><i class="fas fa-calendar-check"></i> Reservatie details</h5>
+                <div class="alert alert-info mb-4" style="background-color: #FDFBF7; border: 1px solid var(--casa-gold); color: #555;">
+                    <i class="fas fa-info-circle me-2" style="color: var(--casa-gold);"></i>
+                    Controleer de reservatiegegevens en bevestig de check-in.
+                </div>
+
+                <h4 class="mb-3" style="color: var(--casa-green); font-family: var(--font-body); font-weight: 600;">Reservatie details</h4>
+
+                <div class="bg-light p-4 rounded mb-4 border">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <small class="text-uppercase text-muted" style="font-size: 0.75rem; letter-spacing: 1px;">Klant</small><br>
+                            <span class="fs-5 fw-bold text-dark">@Model.KlantNaam</span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <small class="text-uppercase text-muted" style="font-size: 0.75rem; letter-spacing: 1px;">Tijdslot</small><br>
+                            <span class="fs-5">@Model.TijdslotNaam</span>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <strong><i class="fas fa-user"></i> Klant:</strong><br />
-                                <span class="fs-5">@Model.KlantNaam</span>
-                            </div>
-                            <div class="mb-3">
-                                <strong><i class="fas fa-users"></i> Aantal personen:</strong><br />
-                                <span class="badge bg-dark fs-6">@Model.AantalPersonen</span>
-                            </div>
+                            <small class="text-uppercase text-muted" style="font-size: 0.75rem; letter-spacing: 1px;">Aantal personen</small><br>
+                            <span class="badge bg-dark fs-6 px-3 rounded-pill fw-normal">@Model.AantalPersonen</span>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <strong><i class="fas fa-clock"></i> Tijdslot:</strong><br />
-                                @Model.TijdslotNaam
-                            </div>
+                            <small class="text-uppercase text-muted" style="font-size: 0.75rem; letter-spacing: 1px;">Toegewezen tafels</small><br>
+                            <span class="fs-5 fw-bold" style="color: var(--casa-green);">@Model.TafelNummers</span>
                         </div>
                     </div>
-
-                    <!-- Tafel Info -->
-                    <div class="alert alert-success">
-                        <h5><i class="fas fa-chair"></i> Toegewezen tafels</h5>
-                        <p class="mb-0 fs-4"><strong>@Model.TafelNummers</strong></p>
-                    </div>
-
-                    <!-- Check-in Formulier -->
-                    <form asp-action="CheckIn" method="post">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" asp-for="ReservatieId" />
-
-                        <!-- Optionele check-in opmerking -->
-                        <div class="mb-3">
-                            <label asp-for="CheckInOpmerking" class="form-label">
-                                <i class="fas fa-comment"></i> Check-in opmerking (optioneel)
-                            </label>
-                            <textarea asp-for="CheckInOpmerking"
-                                      class="form-control"
-                                      rows="3"
-                                      placeholder="Eventuele bijzonderheden bij check-in..."></textarea>
-                            <span asp-validation-for="CheckInOpmerking" class="text-danger"></span>
-                            <small class="text-muted">Bijvoorbeeld: speciale verzoeken, wijzigingen, etc.</small>
-                        </div>
-
-                        <!-- Acties -->
-                        <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-success btn-lg">
-                                <i class="fas fa-check"></i> Bevestig check-in
-                            </button>
-
-                            <a asp-action="ReservatieLijst"
-                               class="btn btn-secondary btn-lg">
-                                <i class="fas fa-times"></i> Annuleren
-                            </a>
-                        </div>
-                    </form>
                 </div>
+
+                <form asp-action="CheckIn" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReservatieId" />
+
+                    <div class="mb-4">
+                        <label asp-for="CheckInOpmerking" class="casa-label">
+                            Check-in opmerking (optioneel)
+                        </label>
+                        <textarea asp-for="CheckInOpmerking"
+                                  class="casa-input"
+                                  rows="3"
+                                  placeholder="Eventuele bijzonderheden..."></textarea>
+                        <span asp-validation-for="CheckInOpmerking" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 mt-5">
+                        <a asp-action="ReservatieLijst" class="btn btn-link text-muted text-decoration-none align-self-center">
+                            Annuleren
+                        </a>
+                        <button type="submit" class="btn-casa-gold">
+                            <i class="fas fa-check me-2"></i> Bevestig check-in
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
