@@ -113,12 +113,12 @@ namespace Restaurant.Data.Repository
         public async Task<List<Reservatie>> GetRapportDataAsync(DateTime start, DateTime eind)
         {
             return await _context.Reservaties
-
                 .Include(r => r.Bestellingen)
                     .ThenInclude(b => b.Product)
                         .ThenInclude(p => p.PrijsProducten)
-
-                .Where(r => r.Datum >= start && r.Datum <= eind)
+                .Include(r => r.CustomUser)
+                .Include(r => r.Review)
+                .Where(r => r.Datum >= start && r.Datum <= eind && r.IsAanwezig == true)
                 .OrderBy(r => r.Datum)
                 .ToListAsync();
         }

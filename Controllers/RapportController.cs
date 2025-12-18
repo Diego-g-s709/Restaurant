@@ -2,6 +2,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Restaurant.Data.UnitOfWork;
 using Restaurant.ViewModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Restaurant.Controllers
 {
@@ -24,38 +28,17 @@ namespace Restaurant.Controllers
             if (startDatum.HasValue)
             {
                 start = startDatum.Value;
-
-                if (periode == "Maand")
-                {
-                    eind = start.AddMonths(1);
-                }
-                else if (periode == "Dag")
-                {
-                    eind = start;
-                }
-                else
-                {
-                    eind = start.AddDays(6);
-                }
+                if (periode == "Maand") eind = start.AddMonths(1);
+                else if (periode == "Dag") eind = start;
+                else eind = start.AddDays(6);
             }
             else
             {
                 eind = DateTime.Today;
-
-                if (periode == "Maand")
-                {
-                    start = eind.AddMonths(-1);
-                }
-                else if (periode == "Dag")
-                {
-                    start = eind;
-                }
-                else
-                {
-                    start = eind.AddDays(-6);
-                }
+                if (periode == "Maand") start = eind.AddMonths(-1);
+                else if (periode == "Dag") start = eind;
+                else start = eind.AddDays(-6);
             }
-
             var data = await _unitOfWork.Reservaties.GetRapportDataAsync(start, eind);
 
             var model = new RapportViewModel
@@ -85,40 +68,42 @@ namespace Restaurant.Controllers
                 {
                     if (groep != null)
                     {
-                        foreach (var reservatie in groep)
+                        var alleBestellingen = groep
+                            .Where(r => r.IsAanwezig)
+                            .SelectMany(r => r.Bestellingen)
+                            .Where(b => b.Product != null)
+                            .ToList();
+
+                        foreach (var bestelling in alleBestellingen)
                         {
-                            if (reservatie.Bestellingen != null)
+                            decimal prijs = 0;
+
+                            if (bestelling.Product.PrijsProducten != null && bestelling.Product.PrijsProducten.Any())
                             {
-                                foreach (var bestelling in reservatie.Bestellingen)
+                                var prijsItem = bestelling.Product.PrijsProducten
+                                    .Where(p => p.DatumVanaf.HasValue && p.DatumVanaf.Value.Date <= dag.Date)
+                                    .OrderByDescending(p => p.DatumVanaf)
+                                    .FirstOrDefault();
+
+                                if (prijsItem != null)
                                 {
-                                    if (bestelling.Product != null)
-                                    {
-                                        decimal prijs = 0;
-                                        if (bestelling.Product.PrijsProducten != null && bestelling.Product.PrijsProducten.Any())
-                                        {
-                                            var prijsItem = bestelling.Product.PrijsProducten
-                                                .Where(p => p.DatumVanaf <= dag)
-                                                .OrderByDescending(p => p.DatumVanaf)
-                                                .FirstOrDefault();
-
-                                            if (prijsItem != null)
-                                            {
-                                                prijs = (decimal)prijsItem.Prijs;
-                                            }
-                                        }
-
-                                        waarde += (bestelling.Aantal * prijs);
-                                    }
+                                    prijs = prijsItem.Prijs;
                                 }
                             }
+
+                            waarde += (bestelling.Aantal * prijs);
                         }
                     }
                     omschrijving = $"€ {waarde:N2}";
                 }
                 else if (type == "Feedback")
                 {
-                    var feedbackItems = groep?.Where(r => r.EvaluatieAantalSterren > 0).ToList();
-                    waarde = feedbackItems?.Any() == true ? (decimal)feedbackItems.Average(r => r.EvaluatieAantalSterren) : 0;
+                    var feedbackItems = groep?
+                        .Where(r => r.Review != null && r.Review.AantalSterren.HasValue)
+                        .Select(r => r.Review.AantalSterren.Value)
+                        .ToList();
+
+                    waarde = feedbackItems?.Any() == true ? (decimal)feedbackItems.Average() : 0;
                     omschrijving = $"{waarde:N1} sterren";
                 }
                 else
@@ -139,8 +124,18 @@ namespace Restaurant.Controllers
             model.Labels = labels.ToArray();
             model.Waarden = waarden.ToArray();
             model.TabelData = tabelRegels.OrderByDescending(r => r.Datum).ToList();
-            model.Totaal = waarden.Sum();
-            model.Gemiddelde = waarden.Any() ? (double)waarden.Average() : 0;
+
+            if (type == "Feedback")
+            {
+                var itemsMetWaarde = waarden.Where(w => w > 0);
+                model.Gemiddelde = itemsMetWaarde.Any() ? (double)itemsMetWaarde.Average() : 0;
+                model.Totaal = 0;
+            }
+            else
+            {
+                model.Totaal = waarden.Sum();
+                model.Gemiddelde = waarden.Any() ? (double)waarden.Average() : 0;
+            }
 
             if (!model.TabelData.Any())
             {
