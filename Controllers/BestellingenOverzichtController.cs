@@ -185,11 +185,11 @@ namespace Restaurant.Controllers
                 {
                     bestelling.StatusId = 2;
                 }
-                else if (isKok && bestelling.Product.Categorie.TypeId != 1)
+                else if (isKok )
                 {
                     bestelling.StatusId = 2; // eten
                 }
-                else if (isOber && bestelling.Product.Categorie.TypeId == 1)
+                else if (isOber)
                 {
                     bestelling.StatusId = 2; // drank
                 }
