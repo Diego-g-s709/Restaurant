@@ -46,8 +46,8 @@
                     </div>
 
                     <div class="mb-4">
-                        <label asp-for="KlantEmail" class="casa-label">Email</label>
-                        <input asp-for="KlantEmail" class="casa-input" placeholder="Optioneel" />
+                        <label asp-for="KlantEmail" class="casa-label">Email *</label>
+                        <input asp-for="KlantEmail" class="casa-input" placeholder="klant@email.com" type="email" />
                         <span asp-validation-for="KlantEmail" class="text-danger small"></span>
                     </div>
 
@@ -58,7 +58,7 @@
                             <span asp-validation-for="Datum" class="text-danger small"></span>
                         </div>
                         <div class="col-6 mb-4">
-                            <label asp-for="AantalPersonen" class="casa-label">Personen</label>
+                            <label asp-for="AantalPersonen" class="casa-label">Personen *</label>
                             <input asp-for="AantalPersonen" type="number" class="casa-input" min="1" max="10" value="2" id="aantalPersonenInput" />
                             <span asp-validation-for="AantalPersonen" class="text-danger small"></span>
                         </div>
@@ -70,7 +70,7 @@
                             <option value="">-- Selecteer tijdslot --</option>
                             @foreach (var tijdslot in Model.Tijdsloten)
                             {
-                                <option value="@tijdslot.Id">@tijdslot.Naam</option>
+                                <option value="@tijdslot.Id" selected="@(tijdslot.Id == Model.TijdslotId)">@tijdslot.Naam</option>
                             }
                         </select>
                         <span asp-validation-for="TijdslotId" class="text-danger small"></span>
@@ -78,7 +78,7 @@
 
                     <div class="mb-4">
                         <label asp-for="Opmerking" class="casa-label">Opmerking</label>
-                        <textarea asp-for="Opmerking" class="casa-input" rows="2"></textarea>
+                        <textarea asp-for="Opmerking" class="casa-input" rows="2" placeholder="Optioneel"></textarea>
                     </div>
 
                     <div class="alert alert-light border">
@@ -87,7 +87,7 @@
                 </div>
 
                 <div class="col-md-7 ps-md-5">
-                    <h4 class="mb-4" style="color: var(--casa-green);">Tafel Selectie</h4>
+                    <h4 class="mb-4" style="color: var(--casa-green);">Tafel Selectie *</h4>
 
                     @if (Model.BeschikbareTafels != null && Model.BeschikbareTafels.Any())
                     {
@@ -100,8 +100,8 @@
                             </div>
                         </div>
 
-                        <div id="capaciteitWaarschuwing" class="alert alert-danger py-2 mb-3" style="display: none;">
-                            <i class="fas fa-exclamation-triangle me-2"></i> Onvoldoende capaciteit!
+                        <div id="capaciteitWaarschuwing" class="alert alert-warning py-2 mb-3" style="display: none;">
+                            <i class="fas fa-exclamation-triangle me-2"></i> Let op: capaciteit is lager dan aantal personen!
                         </div>
 
                         <div class="row g-2" id="tafelGrid">
@@ -135,8 +135,9 @@
                     else
                     {
                         <div class="text-center py-5 bg-light rounded border-0">
-                            <p class="text-muted mb-3">Laad de tafels om een keuze te maken.</p>
-                            <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" onclick="laadTafels()">
+                            <i class="fas fa-table fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-3">Selecteer datum en tijdslot om beschikbare tafels te laden.</p>
+                            <button type="button" class="btn btn-outline-dark btn-sm rounded-pill" onclick="laadTafels()" id="laadTafelsBtn">
                                 <i class="fas fa-sync me-1"></i> Tafels laden
                             </button>
                         </div>
@@ -147,6 +148,9 @@
             <hr class="my-5" style="opacity: 0.1;" />
 
             <div class="text-end">
+                <a asp-action="ReservatieLijst" class="btn btn-outline-secondary rounded-pill px-4 me-2">
+                    <i class="fas fa-times me-2"></i> Annuleren
+                </a>
                 <button type="submit" class="btn-casa-gold btn-lg px-5" id="submitBtn">
                     <i class="fas fa-check me-2"></i> AANMAKEN & INCHECKEN
                 </button>
@@ -163,22 +167,45 @@
     <script>
         let geselecteerdeTafels = new Set();
         const aantalPersonenInput = document.getElementById('aantalPersonenInput');
+        const datumInput = document.getElementById('datumInput');
+        const tijdslotSelect = document.getElementById('tijdslotSelect');
+        const submitBtn = document.getElementById('submitBtn');
 
         document.addEventListener('DOMContentLoaded', function() {
+            // Initialiseer als er al tafels geladen zijn
+            initializeerGeselecteerdeTafels();
             updateSelectie();
+            updateSubmitButton();
         });
 
+        function initializeerGeselecteerdeTafels() {
+            // Als er al tafels geselecteerd zijn (bij terugkomen van validatiefout)
+            document.querySelectorAll('.tafel-card.selected').forEach(card => {
+                const tafelId = parseInt(card.dataset.tafelId);
+                geselecteerdeTafels.add(tafelId);
+            });
+        }
+
         async function laadTafels() {
-            const datum = document.getElementById('datumInput').value;
-            const tijdslotId = document.getElementById('tijdslotSelect').value;
+            const datum = datumInput.value;
+            const tijdslotId = tijdslotSelect.value;
 
             if (!datum || !tijdslotId) {
                 alert('Selecteer eerst een datum en tijdslot');
                 return;
             }
 
-            // Reload page with parameters to fetch tables via GET (simplest integration)
-            const url = `@Url.Action("WalkInReservatie")?datum=${datum}&tijdslotId=${tijdslotId}&aantalPersonen=${aantalPersonenInput.value}`;
+            const aantalPersonen = aantalPersonenInput.value || 2;
+
+            // Toon loading indicator
+            const laadBtn = document.getElementById('laadTafelsBtn');
+            if (laadBtn) {
+                laadBtn.disabled = true;
+                laadBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Laden...';
+            }
+
+            // Reload page met parameters om tafels op te halen
+            const url = `@Url.Action("WalkInReservatie")?datum=${datum}&tijdslotId=${tijdslotId}&aantalPersonen=${aantalPersonen}`;
             window.location.href = url;
         }
 
@@ -186,65 +213,102 @@
             const tafelId = parseInt(element.dataset.tafelId);
             const isBeschikbaar = element.dataset.beschikbaar === 'true';
 
-            if (!isBeschikbaar) return;
+            if (!isBeschikbaar) {
+                return;
+            }
 
             if (geselecteerdeTafels.has(tafelId)) {
+                // Deselecteer
                 geselecteerdeTafels.delete(tafelId);
                 element.classList.remove('selected');
                 const check = element.querySelector('.tafel-check');
-                if(check) check.remove();
+                if (check) check.remove();
             } else {
+                // Selecteer
                 geselecteerdeTafels.add(tafelId);
                 element.classList.add('selected');
-                if(!element.querySelector('.tafel-check')) {
+                if (!element.querySelector('.tafel-check')) {
                     element.innerHTML += '<div class="tafel-check"><i class="fas fa-check-circle"></i></div>';
                 }
             }
+
             updateSelectie();
+            updateSubmitButton();
         }
 
         function updateSelectie() {
             let totaleCapaciteit = 0;
+
+            // Bereken totale capaciteit van geselecteerde tafels
             document.querySelectorAll('.tafel-card.selected').forEach(card => {
                 totaleCapaciteit += parseInt(card.dataset.capaciteit);
             });
 
+            // Update UI
             const countEl = document.getElementById('aantalGeselecteerd');
-            if(countEl) countEl.textContent = geselecteerdeTafels.size;
+            if (countEl) countEl.textContent = geselecteerdeTafels.size;
 
             const capEl = document.getElementById('totaleCapaciteit');
-            if(capEl) capEl.textContent = totaleCapaciteit;
+            if (capEl) capEl.textContent = totaleCapaciteit;
 
+            // Check capaciteit vs aantal personen
             const personen = parseInt(aantalPersonenInput.value || 0);
             const warning = document.getElementById('capaciteitWaarschuwing');
-            const btn = document.getElementById('submitBtn');
 
-            if(warning) {
+            if (warning) {
                 warning.style.display = (geselecteerdeTafels.size > 0 && totaleCapaciteit < personen) ? 'block' : 'none';
             }
 
+            // Update hidden inputs voor form submission
             const container = document.getElementById('tafelIdsContainer');
-            if(container) {
+            if (container) {
                 container.innerHTML = '';
                 geselecteerdeTafels.forEach(id => {
                     const input = document.createElement('input');
                     input.type = 'hidden';
-                    input.name = 'GeselecteerdeTafelIds';
+                    input.name = 'TafelIds';  // ← FIXED: Was 'GeselecteerdeTafelIds', nu 'TafelIds'
                     input.value = id;
                     container.appendChild(input);
                 });
             }
         }
 
-        if (aantalPersonenInput) {
-            aantalPersonenInput.addEventListener('input', updateSelectie);
+        function updateSubmitButton() {
+            if (submitBtn) {
+                submitBtn.disabled = geselecteerdeTafels.size === 0;
+            }
         }
 
-        const tsSelect = document.getElementById('tijdslotSelect');
-        if(tsSelect) {
-            tsSelect.addEventListener('change', function() {
-                if(this.value) laadTafels();
+        // Event listeners
+        if (aantalPersonenInput) {
+            aantalPersonenInput.addEventListener('input', function() {
+                updateSelectie();
             });
         }
+
+        if (tijdslotSelect) {
+            tijdslotSelect.addEventListener('change', function() {
+                if (this.value && datumInput.value) {
+                    laadTafels();
+                }
+            });
+        }
+
+        if (datumInput) {
+            datumInput.addEventListener('change', function() {
+                if (this.value && tijdslotSelect.value) {
+                    laadTafels();
+                }
+            });
+        }
+
+        // Form validatie voor submit
+        document.getElementById('walkInForm').addEventListener('submit', function(e) {
+            if (geselecteerdeTafels.size === 0) {
+                e.preventDefault();
+                alert('Selecteer minimaal één tafel voordat u de reservatie aanmaakt.');
+                return false;
+            }
+        });
     </script>
 }
