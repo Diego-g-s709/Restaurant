@@ -142,7 +142,7 @@
                             <form asp-action="UpdateStatus" method="post">
                                 <input type="hidden" name="bestellingId" value="@huidige.Id" />
                                 <button type="submit" class="btn-icon btn-activate" style="border-radius: 50px; width: auto; padding: 5px 15px; height: auto;" title="Markeer als geserveerd">
-                                    <i class="fas fa-check me-2"></i> GESERVEERD
+                                    <i class="fas fa-check me-2"></i> SERVEREN
                                 </button>
                             </form>
                         </td>
@@ -209,6 +209,30 @@
         </table>
     </div>
 </div>
+@if (roles.Contains("Ober"))
+{
+    <script>
+        (function () {
+            const REFRESH_INTERVAL = 45000; // 45 seconden
+            const now = new Date().toLocaleString();
+            console.log(
+                "[AUTO-REFRESH] Ober actief – start refresh timer (" +
+                (REFRESH_INTERVAL / 1000) + "s)" +
+               now
+            );
+
+            setInterval(() => {
+                const now = new Date().toLocaleTimeString();
+
+                console.log(
+                    "[AUTO-REFRESH] Pagina wordt ververst om " + now
+                );
+
+                window.location.reload();
+            }, REFRESH_INTERVAL);
+        })();
+    </script>
+}
 
 @* ===================== MODAL (READONLY) ===================== *@
 <div class="modal fade" id="opmerkingViewModal" tabindex="-1">

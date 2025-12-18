@@ -18,13 +18,13 @@ namespace Restaurant.Data.UnitOfWork
 
         private IGenericRepository<Land> _landRepository;
 
-        //Femke
-
         private IBestellingenRepository bestellingenRepository;
+
         private IProductRepository productRepository;
+
         private ICategorieRepository categorieRepository;
 
-        //Einde Femke
+        public IReviewRepository Reviews { get; private set; }
 
         public UnitOfWork(RestaurantContext context)
         {
@@ -36,6 +36,7 @@ namespace Restaurant.Data.UnitOfWork
             Reservaties = new ReservatieRepository(_context);
             Tafels = new TafelRepository(_context);
             TafelLijsten = new TafelLijstRepository(_context);
+            Reviews = new ReviewRepository(context);
         }
 
         public IGenericRepository<Land> LandRepository =>

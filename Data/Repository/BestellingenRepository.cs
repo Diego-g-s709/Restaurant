@@ -17,6 +17,8 @@ namespace Restaurant.Data.Repository
             return await _context.Bestellingen
                 .Include(b => b.Product)
                     .ThenInclude(p => p.Categorie)
+                .Include(b => b.Product)
+                    .ThenInclude(p => p.PrijsProducten) // 👈 DIT TOEVOEGEN
                 .Include(b => b.Status)
                 .Include(b => b.Reservatie)
                     .ThenInclude(r => r.CustomUser)

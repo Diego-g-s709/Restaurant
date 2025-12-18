@@ -7,6 +7,7 @@ namespace Restaurant.Configuration
             // --- MAILS ---
             CreateMap<Mail, MailViewModel>().ReverseMap();
             CreateMap<Mail, SendMailViewModel>();
+            CreateMap<Review, ReviewViewModel>().ReverseMap();
 
             // --- GEBRUIKERS ---
             CreateMap<RegisterViewModel, CustomUser>()

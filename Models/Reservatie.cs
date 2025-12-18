@@ -34,5 +34,7 @@ namespace Restaurant.Models
         public virtual Tijdslot Tijdslot { get; set; }
         public virtual ICollection<TafelLijst> Tafellijsten { get; set; }
         public virtual ICollection<Bestelling> Bestellingen { get; set; } = new List<Bestelling>();
+
+        public virtual Review? Review { get; set; }
     }
 }
