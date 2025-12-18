@@ -1,0 +1,34 @@
+﻿@model ReviewViewModel
+
+<h2>Geef uw review</h2>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<form asp-action="Invullen" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Token" />
+
+    <div class="mb-3">
+        <label>Sterren (1–5)</label>
+        <input asp-for="AantalSterren" type="number" min="1" max="5" class="form-control" />
+        <span asp-validation-for="AantalSterren" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label>Opmerking</label>
+        <textarea asp-for="Opmerking" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">Versturen</button>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

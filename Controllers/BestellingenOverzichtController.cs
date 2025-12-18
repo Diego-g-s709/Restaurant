@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Models;
+using Restaurant.Services;
 using Restaurant.ViewModels.BestellingenViewModel;
 
 namespace Restaurant.Controllers
@@ -10,13 +11,15 @@ namespace Restaurant.Controllers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserManager<CustomUser> _userManager;
+        private readonly EmailService _emailService;
 
         public BestellingenOverzichtController(
             IUnitOfWork unitOfWork,
-            UserManager<CustomUser> userManager)
+            UserManager<CustomUser> userManager, EmailService emailService)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
+            _emailService = emailService;
         }
 
         public async Task<IActionResult> Index(int? reservatieId)
@@ -217,8 +220,54 @@ namespace Restaurant.Controllers
             if (reservatie == null)
                 return NotFound();
 
+            // 1️⃣ Betaling afronden
             reservatie.Bestaald = true;
             await _unitOfWork.SaveAsync();
+
+            // 2️⃣ Review aanmaken of ophalen
+            Review review;
+            if (!await _unitOfWork.Reviews.BestaatVoorReservatieAsync(reservatie.Id))
+            {
+                review = new Review
+                {
+                    ReservatieId = reservatie.Id,
+                    Token = Guid.NewGuid().ToString(),
+                    GeldigTot = DateTime.Now.AddDays(7),
+                    IsIngevuld = false
+                };
+                await _unitOfWork.Reviews.AddAsync(review);
+            }
+            else
+            {
+                review = await _unitOfWork.Reviews.GetByReservatieIdAsync(reservatie.Id);
+            }
+
+            // 3️⃣ Mail versturen
+            var klant = await _userManager.FindByIdAsync(reservatie.KlantId);
+            if (klant != null && review != null)
+            {
+                var enqueteLink = Url.Action(
+                    "Invullen",
+                    "Reviews",
+                    new { token = review.Token },
+                    protocol: Request.Scheme
+                );
+
+                var subject = "Bedankt voor uw bezoek – laat een review achter!";
+                var body = $@"
+<p>Beste {klant.Voornaam},</p>
+<p>Bedankt voor uw bezoek aan ons restaurant.</p>
+<p>U kan binnen 7 dagen een review achterlaten via onderstaande link:</p>
+<p><a href='{enqueteLink}'>Klik hier om uw review in te vullen</a></p>
+<p>Met vriendelijke groeten,<br/>Casa Tapas</p>";
+
+                _emailService.SendEmail(klant.Email, subject, body);
+            }
+
+            // 4️⃣ Alles opslaan
+            await _unitOfWork.SaveAsync();
+
+            Console.WriteLine($"Reservatie {request.ReservatieId} betaald via {request.BetaalMethode}");
 
             return Json(new { success = true });
         }
