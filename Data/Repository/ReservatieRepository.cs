@@ -107,7 +107,13 @@ namespace Restaurant.Data.Repository
 
         public async Task<Reservatie> GetByKlantIdReservatie(string klantId)
         {
-            return await _context.Reservaties.FirstOrDefaultAsync(r => r.KlantId == klantId && r.IsAanwezig == true);
+            return await _context.Reservaties
+     .Where(r => r.KlantId == klantId
+              && r.IsAanwezig == true
+              && r.Bestaald != true)
+     .OrderByDescending(r => r.Datum)
+     .FirstOrDefaultAsync();
+
         }
 
         public async Task<List<Reservatie>> GetRapportDataAsync(DateTime start, DateTime eind)

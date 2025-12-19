@@ -33,7 +33,7 @@ namespace Restaurant.Controllers
             if (!string.IsNullOrEmpty(klantId))
             {
                 reservatie = await _context.Reservaties.GetByKlantIdReservatie(klantId);
-                canOrder = reservatie != null && reservatie.IsAanwezig && reservatie.Bestaald == false;
+                canOrder = reservatie != null && reservatie.IsAanwezig && reservatie.Bestaald != true;
             }
 
             var cart = canOrder

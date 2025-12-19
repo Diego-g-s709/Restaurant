@@ -280,7 +280,7 @@ namespace Restaurant.Controllers
 
                 if (!string.IsNullOrEmpty(klantEmail))
                 {
-                    var subject = "Reservatiebevestiging - Restaurant";
+                    var subject = "Reservatiebevestiging - Casa Tapas";
 
                     var body = $@"Beste klant,
                                     Uw reservatie is succesvol bevestigd!
@@ -302,7 +302,7 @@ namespace Restaurant.Controllers
                         We kijken ernaar uit u te verwelkomen!
 
                         Met vriendelijke groet,
-H                       et Restaurant Team";
+H                       Casa Tapas";
 
                     _emailService.SendEmail(klantEmail, subject, body);
                 }
