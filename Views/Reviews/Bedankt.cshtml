@@ -1,8 +1,37 @@
-﻿<h2>Bedankt!</h2>
-
-@if (ViewBag.Message != null)
-{
-    <div class="alert alert-success">@ViewBag.Message</div>
+﻿@{
+    ViewData["Title"] = "Bedankt";
 }
 
-<p>Uw review is succesvol verstuurd.</p>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="casa-card p-5 text-center">
+
+                <div class="mb-3">
+                    <i class="fas fa-heart fa-3x" style="color: var(--casa-gold);"></i>
+                </div>
+
+                <h1 class="mb-4" style="font-family: var(--font-script); color: var(--casa-green); font-size: 4rem;">
+                    Bedankt!
+                </h1>
+
+                @if (ViewBag.Message != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show mb-4 rounded-3 shadow-sm text-start" role="alert">
+                        <i class="fas fa-check-circle me-2"></i> @ViewBag.Message
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <p class="text-muted mb-5" style="font-family: var(--font-body); font-size: 1.1rem;">
+                    Uw feedback is goud waard voor ons. <br>We hopen u snel weer te mogen ontvangen.
+                </p>
+
+                <a asp-controller="Home" asp-action="Index" class="btn-casa-outline px-5">
+                    <i class="fas fa-home me-2"></i> Terug naar Home
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>

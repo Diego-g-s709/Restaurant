@@ -10,18 +10,42 @@ namespace Restaurant.Controllers
     {
         private readonly ILogger<HomeController> _logger;
         private readonly EmailService _emailService; // EmailService injecteren
+        private readonly IUnitOfWork _unitOfWork;
 
         // Constructor aanpassen: EmailService toevoegen
-        public HomeController(ILogger<HomeController> logger, EmailService emailService)
+        public HomeController(ILogger<HomeController> logger, EmailService emailService, IUnitOfWork unitOfWork)
         {
             _logger = logger;
             _emailService = emailService;
+            _unitOfWork = unitOfWork;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var reviews = await _unitOfWork.Reviews.Find(
+                r => r.IsIngevuld == true,
+                r => r.Reservatie,
+                r => r.Reservatie.CustomUser
+            );
+
+            var vm = new HomeViewModel
+            {
+                Reviews = reviews
+                    .Where(r => r.AantalSterren.HasValue)
+                    .OrderByDescending(r => r.AantalSterren)
+                    .Take(5)
+                    .Select(r => new ReviewHomeViewModel
+                    {
+                        Voornaam = r.Reservatie.CustomUser.Voornaam,
+                        AantalSterren = r.AantalSterren ?? 0,
+                        Opmerking = r.Opmerking
+                    })
+                    .ToList()
+            };
+
+            return View(vm);
         }
+
 
         public IActionResult Privacy()
         {
@@ -81,6 +105,7 @@ namespace Restaurant.Controllers
 
             return View(model);
         }
+
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

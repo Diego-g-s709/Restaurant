@@ -186,6 +186,7 @@ namespace Restaurant.Controllers
             klantMail.AppendLine("Beste klant,");
             klantMail.AppendLine("");
             klantMail.AppendLine("Bedankt voor je bestelling!");
+            klantMail.AppendLine("");
             klantMail.AppendLine("Hieronder vind je een overzicht:");
             klantMail.AppendLine("");
 
@@ -210,6 +211,8 @@ namespace Restaurant.Controllers
                 regel.Append($" | €{subtotaal:0.00}");
 
                 klantMail.AppendLine(regel.ToString());
+                klantMail.AppendLine("");
+
             }
 
             klantMail.AppendLine($"Totaal: €{klantTotaal:0.00}");
@@ -223,11 +226,16 @@ namespace Restaurant.Controllers
             {
                 if (!string.IsNullOrWhiteSpace(klantEmail))
                 {
+                    var mailBody = klantMail
+                .ToString()
+                .Replace("\r\n", "<br>");
+
                     _emailService.SendEmail(
                         klantEmail,
                         "Bevestiging van je bestelling",
-                        klantMail.ToString()
+                        mailBody
                     );
+
                 }
             }
             catch (Exception ex)
