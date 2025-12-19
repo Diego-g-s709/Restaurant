@@ -11,5 +11,6 @@ namespace Restaurant.Data.Repository
         void Delete(TEntity entity);
         Task<IList<TEntity>> Find(Expression<Func<TEntity, bool>>? voorwaarden,
             params Expression<Func<TEntity, object>>[]? includes);
+        IQueryable<TEntity> Query();
     }
 }

@@ -2,6 +2,7 @@
 
 using System.Linq.Expressions;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace Restaurant.Data.Repository
 {
@@ -62,6 +63,11 @@ namespace Restaurant.Data.Repository
                 query = query.Where(voorwaarden);
             }
             return await query.ToListAsync();
+        }
+
+        public IQueryable<TEntity> Query()
+        {
+            return _context.Set<TEntity>().AsQueryable();
         }
 
     }
