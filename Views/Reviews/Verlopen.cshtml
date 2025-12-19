@@ -1,1 +1,34 @@
-﻿nam<h2>Deze reviewlink is verlopen</h2>
+﻿@{
+    ViewData["Title"] = "Link Verlopen";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="casa-card p-5 text-center">
+
+                <div class="mb-3">
+                    <i class="fas fa-hourglass-end fa-3x" style="color: var(--casa-gold);"></i>
+                </div>
+
+                <h1 class="mb-2" style="font-family: var(--font-script); color: var(--casa-green); font-size: 4rem;">
+                    Helaas...
+                </h1>
+
+                <h3 class="mb-4 text-dark" style="font-family: var(--font-body); font-weight: 600;">
+                    Deze reviewlink is verlopen
+                </h3>
+
+                <p class="text-muted mb-5">
+                    Om de kwaliteit van onze reviews te waarborgen, zijn links slechts beperkt geldig. <br>
+                    We hopen u bij een volgend bezoek weer te mogen uitnodigen.
+                </p>
+
+                <a asp-controller="Home" asp-action="Index" class="btn-casa-outline px-5">
+                    Terug naar Home
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>
