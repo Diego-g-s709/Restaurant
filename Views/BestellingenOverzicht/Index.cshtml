@@ -4,43 +4,52 @@
 
 @{
     ViewData["Title"] = "Overzicht Bestellingen";
-
-    // Huidige gebruiker ophalen en rol checken
     var user = await UserManager.GetUserAsync(User);
     var roles = await UserManager.GetRolesAsync(user);
     bool isKlant = roles.Contains("Klant");
     bool isKokOfEigenaarOfOber = roles.Contains("Kok") || roles.Contains("Eigenaar") || roles.Contains("Ober");
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Alle Bestellingen
+        </h2>
+    </div>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            @if (isKokOfEigenaarOfOber)
-            {
-                <th>Klant</th>
-            }
-            <th>Product</th>
-            <th>Aantal</th>
-            <th>Status</th>
-            <th>Tijdstip bestelling</th>
-
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var b in Model)
-        {
-            <tr>
-                @if (isKokOfEigenaarOfOber)
+    <div class="casa-card">
+        <table class="table mb-0 casa-table">
+            <thead class="casa-table-header">
+                <tr>
+                    @if (isKokOfEigenaarOfOber)
+                    {
+                        <th>Klant</th>
+                    }
+                    <th>Product</th>
+                    <th>Aantal</th>
+                    <th>Status</th>
+                    <th class="text-end">Tijdstip</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
                 {
-                    <td>@b.Reservatie.CustomUser.UserName</td>
+                    <tr><td colspan="5" class="text-center p-5 text-muted">Geen bestellingen gevonden.</td></tr>
                 }
-                <td>@b.Product.Naam</td>
-                <td>@b.Aantal</td>
-                <td>@b.Status?.Naam</td>
-                <td>@b.TijdstipBestelling</td>
-            </tr>
-        }
-    </tbody>
-</table>
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        @if (isKokOfEigenaarOfOber)
+                        {
+                            <td><strong>@b.Reservatie.CustomUser.UserName</strong></td>
+                        }
+                        <td>@b.Product.Naam</td>
+                        <td><span class="badge bg-light text-dark border fw-normal px-3">@b.Aantal</span></td>
+                        <td><span class="badge bg-secondary rounded-pill fw-normal px-3">@b.Status?.Naam</span></td>
+                        <td class="text-end">@b.TijdstipBestelling</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

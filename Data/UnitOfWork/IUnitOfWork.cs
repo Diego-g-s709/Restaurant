@@ -18,6 +18,10 @@ namespace Restaurant.Data.UnitOfWork
 
         ICategorieRepository CategorieRepository { get; }
 
+        IReviewRepository Reviews { get; }
+
+        RestaurantContext GetContext();
+
         int Save();
 
         Task<int> SaveAsync();

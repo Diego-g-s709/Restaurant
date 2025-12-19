@@ -1,0 +1,55 @@
+﻿@model Restaurant.ViewModels.CategorieCreateEditViewModel
+@{
+    ViewData["Title"] = "Nieuwe Categorie";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Nieuwe categorie aanmaken
+        </h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="casa-card p-5">
+                <form asp-action="Create" method="post">
+
+                    <div class="mb-4">
+                        <label asp-for="Naam" class="casa-label">
+                            Naam
+                        </label>
+                        <input asp-for="Naam" class="casa-input" />
+                        <span asp-validation-for="Naam" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="TypeId" class="casa-label">
+                            Type
+                        </label>
+                        <select asp-for="TypeId" class="form-select border-0 border-bottom rounded-0 shadow-none ps-0" style="border-color: #ccc;" asp-items="@(new SelectList(Model.BeschikbareTypes, "Id", "Naam"))">
+                            <option value="">-- Selecteer een type --</option>
+                        </select>
+                        <span asp-validation-for="TypeId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-5">
+                        <input asp-for="Actief" class="form-check-input" />
+                        <label asp-for="Actief" class="form-check-label text-muted"></label>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3">
+                        <a asp-action="Index" class="btn btn-link text-muted text-decoration-none align-self-center">Annuleren</a>
+                        <button type="submit" class="btn-casa-gold">
+                            <i class="fas fa-save me-2"></i> Opslaan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

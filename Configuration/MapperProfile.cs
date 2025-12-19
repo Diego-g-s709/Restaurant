@@ -7,6 +7,7 @@ namespace Restaurant.Configuration
             // --- MAILS ---
             CreateMap<Mail, MailViewModel>().ReverseMap();
             CreateMap<Mail, SendMailViewModel>();
+            CreateMap<Review, ReviewViewModel>().ReverseMap();
 
             // --- GEBRUIKERS ---
             CreateMap<RegisterViewModel, CustomUser>()
@@ -137,6 +138,57 @@ namespace Restaurant.Configuration
                     .OrderByDescending(pp => pp.DatumVanaf)
                     .Select(pp => (decimal?)pp.Prijs)
                     .FirstOrDefault()));
+
+            CreateMap<Product, ProductViewModel>()
+                .ForMember(dest => dest.CategorieNaam,
+                    opt => opt.MapFrom(src => src.Categorie.Naam))
+                .ForMember(dest => dest.TypeNaam,
+                    opt => opt.MapFrom(src => src.Categorie.Type.Naam))
+                .ForMember(dest => dest.Prijs,
+                    opt => opt.MapFrom(src => src.PrijsProducten
+                        .OrderByDescending(pp => pp.DatumVanaf)
+                        .FirstOrDefault().Prijs));
+
+            CreateMap<Product, ProductCreateEditViewModel>()
+                .ForMember(dest => dest.Prijs,
+                    opt => opt.MapFrom(src => src.PrijsProducten
+                        .OrderByDescending(pp => pp.DatumVanaf)
+                        .FirstOrDefault().Prijs))
+                .ForMember(dest => dest.BeschikbareCategorien,
+                    opt => opt.Ignore());
+
+            CreateMap<ProductCreateEditViewModel, Product>()
+                .ForMember(dest => dest.Categorie, opt => opt.Ignore())
+                .ForMember(dest => dest.PrijsProducten, opt => opt.Ignore())
+                .ForMember(dest => dest.Bestellingen, opt => opt.Ignore());
+
+            //Bestelling
+
+            CreateMap<Bestelling, BestellingViewModel>()
+                .ForMember(dest => dest.Opmerking, opt => opt.MapFrom(src => src.Opmerking));
+
+            // categorie
+            CreateMap<Categorie, CategorieViewModel>()
+            .ForMember(dest => dest.TypeNaam, opt => opt.MapFrom(src => src.Type.Naam))
+             .ForMember(dest => dest.AantalProducten, opt => opt.MapFrom(src => src.Producten.Count(p => p.Actief)));
+
+            CreateMap<CategorieViewModel, Categorie>();
+
+            CreateMap<Categorie, CategorieCreateEditViewModel>()
+                .ForMember(dest => dest.BeschikbareTypes, opt => opt.Ignore());
+
+            CreateMap<CategorieCreateEditViewModel, Categorie>()
+                .ForMember(dest => dest.Type, opt => opt.Ignore())
+                .ForMember(dest => dest.Producten, opt => opt.Ignore());
+            // --- ADMIN RESERVATIES ---
+            CreateMap<Reservatie, ReservatieItemViewModel>()
+                .ForMember(dest => dest.KlantNaam, opt => opt.MapFrom(src => src.CustomUser.Voornaam + " " + src.CustomUser.Achternaam))
+                .ForMember(dest => dest.KlantEmail, opt => opt.MapFrom(src => src.CustomUser.Email))
+                .ForMember(dest => dest.Tijdslot, opt => opt.MapFrom(src => src.Tijdslot.Naam));
+
+            CreateMap<Reservatie, ReservatieEditAdminViewModel>()
+                .ForMember(dest => dest.KlantNaam, opt => opt.MapFrom(src => src.CustomUser.Voornaam + " " + src.CustomUser.Achternaam))
+                .ForMember(dest => dest.KlantEmail, opt => opt.MapFrom(src => src.CustomUser.Email));
         }
     }
 }

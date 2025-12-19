@@ -1,0 +1,155 @@
+﻿@model Restaurant.ViewModels.RapportViewModel
+
+@{
+    ViewData["Title"] = "Rapportage Dashboard";
+}
+
+<div class="container py-5" id="report-container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Rapportages
+        </h2>
+        <button onclick="window.print()" class="btn-casa-gold">
+            <i class="fas fa-file-pdf me-2"></i> Exporteer PDF
+        </button>
+    </div>
+
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning d-print-none">@TempData["WarningMessage"]</div>
+    }
+
+    <div class="casa-card p-4 mb-4 bg-white d-print-none">
+        <form method="get" asp-action="Index" class="row align-items-end g-3">
+            <div class="col-md-3">
+                <label class="casa-label mb-1">Type Rapport</label>
+                <select asp-for="Type" name="type" class="casa-input mb-0">
+                    <option value="Reservaties">Aantal Reservaties</option>
+                    <option value="Omzet">Omzet</option>
+                    <option value="Feedback">Klanttevredenheid (Sterren)</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="casa-label mb-1">Periode</label>
+                <select asp-for="Periode" name="periode" class="casa-input mb-0">
+                    <option value="Week">Afgelopen 7 dagen</option>
+                    <option value="Maand">Afgelopen maand</option>
+                    <option value="Dag">Specifieke dag</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="casa-label mb-1">Startdatum</label>
+                <input type="date" asp-for="StartDatum" name="startDatum" class="casa-input mb-0"
+                       value="@Model.StartDatum.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn-casa-outline w-100" style="padding: 8px;">
+                    <i class="fas fa-sync-alt me-2"></i> Genereren
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="casa-card p-5 bg-white print-section">
+
+        <div class="text-center mb-5">
+            <h3 class="fw-bold text-uppercase" style="color: var(--casa-green);">@Model.Type Rapport</h3>
+            <p class="text-muted">Periode: @Model.StartDatum.ToString("dd/MM/yyyy") - @(Model.Periode == "Dag" ? "" : "Heden")</p>
+        </div>
+
+        <div class="row mb-5 text-center">
+            <div class="col-md-6 border-end">
+                <h5 class="text-muted small text-uppercase">Totaal @Model.Type</h5>
+                <h2 class="fw-bold" style="color: var(--casa-gold);">
+                    @if (Model.Type == "Omzet")
+                    {
+                        <text>€ @Model.Totaal.ToString("N2")</text>
+                    }
+                    else
+                    {
+
+                        @Model.Totaal.ToString("N0")
+                    }
+                </h2>
+            </div>
+            <div class="col-md-6">
+                <h5 class="text-muted small text-uppercase">Gemiddelde (per dag)</h5>
+                <h2 class="fw-bold text-dark">
+                    @if (Model.Type == "Omzet")
+                    {
+                        <text>€ @Model.Gemiddelde.ToString("N2")</text>
+                    }
+                    else
+                    {
+
+                        @Model.Gemiddelde.ToString("N1")
+                    }
+                </h2>
+            </div>
+        </div>
+
+        <div class="mb-5" style="height: 400px;">
+            <canvas id="myChart"></canvas>
+        </div>
+
+        <h5 class="mb-3 fw-bold border-bottom pb-2">Details</h5>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Datum</th>
+                    <th class="text-end">Resultaat</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var regel in Model.TabelData)
+                {
+                    <tr>
+                        <td>@regel.Datum.ToString("dddd dd MMMM yyyy")</td>
+                        <td class="text-end fw-bold">@regel.Omschrijving</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="mt-5 text-center text-muted small d-none d-print-block">
+            Gegenereerd door Casa Tapas Systeem op @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        var labels = @Json.Serialize(Model.Labels);
+        var dataValues = @Json.Serialize(Model.Waarden);
+        var type = '@Model.Type';
+
+        var ctx = document.getElementById('myChart').getContext('2d');
+        var myChart = new Chart(ctx, {
+            type: type === 'Feedback' ? 'line' : 'bar', 
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: type,
+                    data: dataValues,
+                    backgroundColor: 'rgba(197, 160, 99, 0.6)', 
+                    borderColor: 'rgba(197, 160, 99, 1)',
+                    borderWidth: 1,
+                    tension: 0.3,
+                    fill: type === 'Feedback' 
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+}

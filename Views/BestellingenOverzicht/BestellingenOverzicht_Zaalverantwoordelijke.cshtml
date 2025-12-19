@@ -1,69 +1,175 @@
-﻿
-@model IEnumerable<Restaurant.Models.Bestelling>
+﻿@model IEnumerable<Restaurant.Models.Bestelling>
 @using Microsoft.AspNetCore.Identity
 @inject UserManager<Restaurant.Models.CustomUser> UserManager
 
 @{
-    ViewData["Title"] = "Overzicht Bestellingen - Zaalverantwoordelijke";
-
-    decimal totaal = 0m; // totaalbedrag van alle bestellingen
-
-    // Optioneel: gebruiker ophalen als je iets wil tonen
+    ViewData["Title"] = "Rekening Overzicht";
+    decimal totaal = 0m;
     var user = await UserManager.GetUserAsync(User);
+    var reservatieId = Model.FirstOrDefault()?.ReservatieId ?? 0;
+    var reservatie = Model.FirstOrDefault()?.Reservatie;
+    bool isBetaald = reservatie?.Bestaald ?? false;
+}
+@foreach (var b in Model)
+{
+    <!-- BestellingId: @b.Id | ReservatieId: @b.ReservatieId -->
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="container py-5">
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">
-        Geen bestellingen gevonden voor deze reservatie.
-    </div>
-}
-else
-{
-    <div class="alert alert-info">
-        <strong>Overzicht van klant @user.Voornaam @user.Achternaam</strong>
-    </div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Rekening
+        </h2>
 
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Product</th>
-                <th>Aantal</th>
-                <th>Prijs per stuk</th>
-                <th>Subtotaal</th>
-                <th>Status</th>
-                <th>Tijdstip bestelling</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var b in Model)
+        @if (Model.Any())
+        {
+            if (isBetaald)
             {
-                var prijs = b.Product.PrijsProducten
-                .OrderByDescending(pp => pp.DatumVanaf)
-                .FirstOrDefault()?.Prijs ?? 0m;
-
-                var subtotaal = prijs * b.Aantal;
-                totaal += subtotaal;
-
-                <tr>
-                    <td>@b.Product.Naam</td>
-                    <td>@b.Aantal</td>
-                    <td>€@prijs.ToString("0.00")</td>
-                    <td>€@subtotaal.ToString("0.00")</td>
-                    <td>@b.Status?.Naam</td>
-                    <td>@b.TijdstipBestelling?.ToString("g")</td>
-                </tr>
+                <button class="btn btn-success" disabled style="border-radius: 50px; cursor: not-allowed;">
+                    <i class="fas fa-check-circle me-2"></i> BETAALD
+                </button>
             }
-        </tbody>
-        <tfoot>
-            <tr>
-                <th colspan="3">Totaal</th>
-                <th>€@totaal.ToString("0.00")</th>
-                <th colspan="2"></th>
-            </tr>
-        </tfoot>
-    </table>
-}
+            else
+            {
+                <button class="btn-casa-gold" onclick="showBetaalModal()">
+                    <i class="fas fa-credit-card me-2"></i> AFREKENEN
+                </button>
+            }
+        }
+    </div>
 
+    <div class="alert mb-4" style="background-color: white; border: 1px solid #ddd; border-radius: 20px;">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <small class="text-uppercase text-muted" style="font-size: 0.7rem;">KLANT</small><br>
+                <strong>@ViewBag.KlantNaam</strong>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <small class="text-uppercase text-muted" style="font-size: 0.7rem;">RESERVATIE NR</small><br>
+                <strong>#@reservatieId</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="casa-card">
+        <table class="table mb-0 casa-table">
+            <thead class="casa-table-header">
+                <tr>
+                    <th>Product</th>
+                    <th class="text-center">Aantal</th>
+                    <th class="text-end">Prijs/Stuk</th>
+                    <th class="text-end">Subtotaal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="4" class="text-center p-4 text-muted">Geen items op de rekening.</td></tr>
+                }
+                else
+                {
+                    @foreach (var b in Model)
+                    {
+                        var prijs = b.Product.PrijsProducten
+                        .OrderByDescending(pp => pp.DatumVanaf)
+                        .FirstOrDefault()?.Prijs ?? 0m;
+                        var subtotaal = (decimal)prijs * b.Aantal;
+                        totaal += subtotaal;
+
+                        <tr>
+                            <td>@b.Product.Naam</td>
+                            <td class="text-center">@b.Aantal</td>
+                            <td class="text-end">€ @prijs.ToString("0.00")</td>
+                            <td class="text-end fw-bold">€ @subtotaal.ToString("0.00")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            @if (Model.Any())
+            {
+                <tfoot style="background-color: #FDFBF7;">
+                    <tr>
+                        <td colspan="3" class="text-end py-3 fw-bold fs-5 text-uppercase pe-4">Totaal Te Betalen:</td>
+                        <td class="text-end py-3 pe-4">
+                            <span class="fw-bold fs-4" style="color: var(--casa-green);">€ @totaal.ToString("0.00")</span>
+                        </td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+
+    <div class="mt-4 text-end">
+        <a asp-controller="TafelToewijzing" asp-action="ReservatieLijst" class="btn btn-link text-muted text-decoration-none">
+            <i class="fas fa-arrow-left me-1"></i> Terug naar overzicht
+        </a>
+    </div>
+</div>
+
+<div class="modal fade" id="betaalModal" tabindex="-1" aria-labelledby="betaalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-header text-white border-0" style="background-color: var(--casa-green);">
+                <h5 class="modal-title fw-bold" id="betaalModalLabel">Kies Betaalmethode</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-5">
+                <div class="d-grid gap-3">
+                    <button class="btn btn-outline-success btn-lg py-3" onclick="afrekenen('Cash')" style="border-radius: 50px;">
+                        <i class="fas fa-money-bill-wave me-2"></i> CASH BETALEN
+                    </button>
+                    <button class="btn btn-outline-primary btn-lg py-3" onclick="afrekenen('Kaart')" style="border-radius: 50px;">
+                        <i class="fas fa-credit-card me-2"></i> KAART / PIN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="afgehandeldModal" tabindex="-1" aria-labelledby="afgehandeldModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-body text-center p-5">
+                <div class="mb-3 text-success">
+                    <i class="fas fa-check-circle fa-5x"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-2">Betaling Geslaagd!</h3>
+                <p class="text-muted mb-4">De rekening is afgehandeld.</p>
+                <button type="button" class="btn-casa-gold w-100 py-3" data-bs-dismiss="modal" onclick="window.location.href='@Url.Action("ReservatieLijst", "TafelToewijzing")'">
+                    Sluiten
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showBetaalModal() {
+        var modal = new bootstrap.Modal(document.getElementById('betaalModal'));
+        modal.show();
+    }
+
+    function afrekenen(methode) {
+        var betaalModalEl = document.getElementById('betaalModal');
+        var betaalModal = bootstrap.Modal.getInstance(betaalModalEl);
+        betaalModal.hide();
+
+        fetch('@Url.Action("Afrekenen", "BestellingenOverzicht")', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reservatieId: @reservatieId, betaalMethode: methode })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success){
+                var afgehandeldModal = new bootstrap.Modal(document.getElementById('afgehandeldModal'));
+                afgehandeldModal.show();
+            } else {
+                alert("Fout: " + (data.message || "Kon niet afrekenen."));
+            }
+        })
+        .catch(err => console.error(err));
+    }
+</script>

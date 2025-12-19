@@ -1,0 +1,67 @@
+﻿@model IEnumerable<Restaurant.Models.Reservatie>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Reservaties van vandaag
+        </h2>
+    </div>
+
+    <div class="casa-card">
+        <table class="table mb-0 casa-table">
+            <thead class="casa-table-header">
+                <tr>
+                    <th>Klant</th>
+                    <th>Tijdslot</th>
+                    <th>Personen</th>
+                    <th>Tafels</th>
+                    <th class="text-center">Aanwezig</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-center p-4 text-muted">Er zijn vandaag geen reservaties.</td></tr>
+                }
+                else
+                {
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="BestellingenOverzicht"
+                                   asp-action="Index"
+                                   asp-route-klantId="@r.CustomUser.Id"
+                                   class="text-decoration-none fw-bold" style="color: var(--casa-green);">
+                                    @r.CustomUser.Voornaam @r.CustomUser.Achternaam
+                                </a>
+                            </td>
+                            <td>@r.Tijdslot.Naam</td>
+                            <td>@r.AantalPersonen</td>
+                            <td>
+                                @if (r.Tafellijsten != null && r.Tafellijsten.Any())
+                                {
+                                    @string.Join(", ", r.Tafellijsten.Select(t => t.Tafel.TafelNummer))
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Nog geen tafel</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (r.IsAanwezig)
+                                {
+                                    <span class="badge bg-success rounded-pill fw-normal px-3">Ja</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary rounded-pill fw-normal px-3">Nee</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

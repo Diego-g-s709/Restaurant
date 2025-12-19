@@ -1,0 +1,92 @@
+﻿@model Restaurant.ViewModels.ProductViewModel
+@{
+    ViewData["Title"] = "Drank Verwijderen";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Drank verwijderen
+        </h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="casa-card p-5 mb-4 border border-danger">
+                    <div class="text-center text-danger mb-3">
+                        <i class="fas fa-exclamation-circle fa-3x"></i>
+                    </div>
+                    <h5 class="text-center text-danger mb-3">Kan niet verwijderen</h5>
+                    <p class="text-center">@TempData["ErrorMessage"]</p>
+
+                    <div class="mt-4 text-center d-flex justify-content-center gap-3">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning rounded-pill text-white fw-bold">
+                            <i class="fas fa-edit me-2"></i> Bewerken (Deactiveren)
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary rounded-pill">
+                            Terug naar overzicht
+                        </a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="casa-card p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                        <h4 class="fw-bold">Weet je het zeker?</h4>
+                        <p class="text-muted">Je staat op het punt om de volgende drank definitief te verwijderen:</p>
+                    </div>
+
+                    <div class="bg-light p-4 rounded mb-4">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3 text-end">Naam:</dt>
+                            <dd class="col-sm-9 fw-bold">@Model.Naam</dd>
+
+                            <dt class="col-sm-3 text-end">Beschrijving:</dt>
+                            <dd class="col-sm-9 text-muted">@Model.Beschrijving</dd>
+
+                            <dt class="col-sm-3 text-end">Categorie:</dt>
+                            <dd class="col-sm-9"><span class="badge bg-info text-white">@Model.CategorieNaam</span></dd>
+
+                            <dt class="col-sm-3 text-end">Prijs:</dt>
+                            <dd class="col-sm-9">€@Model.Prijs?.ToString("F2")</dd>
+
+                            @if (!string.IsNullOrEmpty(Model.AllergenenInfo))
+                            {
+                                <dt class="col-sm-3 text-end">Allergenen:</dt>
+                                <dd class="col-sm-9">@Model.AllergenenInfo</dd>
+                            }
+
+                            <dt class="col-sm-3 text-end">Status:</dt>
+                            <dd class="col-sm-9">
+                                @if (Model.Actief)
+                                {
+                                    <span class="text-success fw-bold">Actief</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Inactief</span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+
+                    <form asp-action="Delete" method="post" class="text-center">
+                        <input type="hidden" asp-for="Id" />
+
+                        <button type="submit" class="btn btn-danger rounded-pill px-4 py-2 fw-bold">
+                            <i class="fas fa-trash-alt me-2"></i> JA, VERWIJDEREN
+                        </button>
+                        <a asp-action="Index" class="btn btn-link text-muted text-decoration-none ms-3">
+                            Annuleren
+                        </a>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

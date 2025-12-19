@@ -1,0 +1,85 @@
+﻿@model IEnumerable<Restaurant.ViewModels.CategorieViewModel>
+@{
+    ViewData["Title"] = "Categorieën Overzicht";
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Categorieën overzicht
+        </h2>
+        <a asp-action="Create" class="btn-casa-gold">
+            <i class="fas fa-plus me-2"></i> Nieuwe categorie
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="casa-card">
+        <table class="table mb-0 casa-table align-middle">
+            <thead class="casa-table-header">
+                <tr>
+                    <th>Naam</th>
+                    <th>Type</th>
+                    <th>Aantal producten</th>
+                    <th>Actief</th>
+                    <th class="text-end">Acties</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr class="@(c.Actief ? "" : "row-inactive")">
+                        <td><strong>@c.Naam</strong></td>
+                        <td>
+                            <span class="badge bg-info text-white">@c.TypeNaam</span>
+                        </td>
+                        <td>
+                            @if (c.AantalProducten > 0)
+                            {
+                                <span class="badge bg-light text-dark border">@c.AantalProducten</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small fst-italic">Geen</span>
+                            }
+                        </td>
+                        <td>
+                            @if (c.Actief)
+                            {
+                                <span class="badge bg-success rounded-pill fw-normal px-3">Actief</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary rounded-pill fw-normal px-3">Inactief</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@c.Id" class="btn-icon btn-edit" title="Bewerken">
+                                <i class="fas fa-pen"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@c.Id" class="btn-icon btn-delete" title="Verwijderen">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

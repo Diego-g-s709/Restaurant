@@ -2,6 +2,7 @@
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Restaurant.Models;
 using Restaurant.Services;
 using Restaurant.ViewModels;
 
@@ -279,7 +280,7 @@ namespace Restaurant.Controllers
 
                 if (!string.IsNullOrEmpty(klantEmail))
                 {
-                    var subject = "Reservatiebevestiging - Restaurant";
+                    var subject = "Reservatiebevestiging - Casa Tapas";
 
                     var body = $@"Beste klant,
                                     Uw reservatie is succesvol bevestigd!
@@ -301,15 +302,13 @@ namespace Restaurant.Controllers
                         We kijken ernaar uit u te verwelkomen!
 
                         Met vriendelijke groet,
-H                       et Restaurant Team";
+H                       Casa Tapas";
 
                     _emailService.SendEmail(klantEmail, subject, body);
                 }
             }
             catch (Exception ex)
             {
-                // Log de fout, maar laat de reservatie wel doorgaan
-                // De gebruiker heeft zijn reservatie, ook al is de mail niet verstuurd
                 Console.WriteLine($"Fout bij versturen email: {ex.Message}");
             }
 
@@ -384,6 +383,161 @@ H                       et Restaurant Team";
             }
 
             return defaultValue;
+        }
+
+        // ==========================================
+        // ADMIN GEDEELTE (VOOR EIGENAAR)
+        // ==========================================
+
+        [HttpGet]
+        [Authorize(Roles = "Eigenaar")]
+        public async Task<IActionResult> Beheren(DateTime? datum, string status = "Alles")
+        {
+            var filterDatum = datum ?? DateTime.Today;
+            var reservatiesEntity = await _unitOfWork.Reservaties.GetAllWithDetailsAsync(filterDatum);
+
+            var reservatiesLijst = _mapper.Map<List<ReservatieItemViewModel>>(reservatiesEntity);
+
+            if (status == "Ingecheckt")
+            {
+                reservatiesLijst = reservatiesLijst.Where(r => r.IsAanwezig).ToList();
+            }
+            else if (status == "Gepland")
+            {
+                reservatiesLijst = reservatiesLijst.Where(r => !r.IsAanwezig).ToList();
+            }
+
+            var model = new ReservatieBeherenViewmodel
+            {
+                FilterDatum = filterDatum,
+                FilterStatus = status,
+                Reservaties = reservatiesLijst
+            };
+
+            return View(model);
+        }
+
+        [HttpGet]
+        [Authorize(Roles = "Eigenaar")]
+        public async Task<IActionResult> EditAdmin(int id)
+        {
+            var reservatie = await _unitOfWork.Reservaties.Query()
+                .Include(r => r.CustomUser)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (reservatie == null) return NotFound();
+
+            var model = _mapper.Map<ReservatieEditAdminViewModel>(reservatie);
+
+            var tijdsloten = await _unitOfWork.Tijdsloten.GetAllAsync();
+            model.TijdslotenLijst = new SelectList(tijdsloten, "Id", "Naam", reservatie.TijdSlotId);
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Eigenaar")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditAdmin(ReservatieEditAdminViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                var ts = await _unitOfWork.Tijdsloten.GetAllAsync();
+                model.TijdslotenLijst = new SelectList(ts, "Id", "Naam", model.TijdSlotId);
+                return View(model);
+            }
+
+            var reservatie = await _unitOfWork.Reservaties.Query()
+                .Include(r => r.CustomUser)
+                .FirstOrDefaultAsync(r => r.Id == model.Id);
+
+            if (reservatie == null) return NotFound();
+
+            var maxCapaciteit = await GetParameterIntValue("MaxReservatiesDagelijks", 50);
+
+            var huidigeBezetting = await _unitOfWork.Reservaties
+                .GetTotaalGereserveerdPersonenAsync(model.Datum, model.TijdSlotId);
+
+            if (reservatie.Datum == model.Datum && reservatie.TijdSlotId == model.TijdSlotId)
+            {
+                huidigeBezetting -= reservatie.AantalPersonen;
+            }
+
+            if ((huidigeBezetting + model.AantalPersonen) > maxCapaciteit)
+            {
+                TempData["WarningMessage"] = $"LET OP: Restaurant overboekt! " +
+                    $"Nieuwe bezetting: {huidigeBezetting + model.AantalPersonen} / {maxCapaciteit} personen.";
+            }
+
+            if (reservatie.IsAanwezig && (reservatie.Datum != model.Datum || reservatie.TijdSlotId != model.TijdSlotId))
+            {
+                string msg = "Let op: Deze klant was al ingecheckt!";
+                if (TempData["WarningMessage"] != null)
+                    TempData["WarningMessage"] += " " + msg;
+                else
+                    TempData["WarningMessage"] = msg;
+            }
+
+            var gekozenTijdslot = await _unitOfWork.Tijdsloten.GetByIdAsync(model.TijdSlotId);
+            if (gekozenTijdslot == null || !gekozenTijdslot.Actief)
+            {
+                ModelState.AddModelError("TijdSlotId", "Dit tijdslot is niet actief.");
+                var ts = await _unitOfWork.Tijdsloten.GetAllAsync();
+                model.TijdslotenLijst = new SelectList(ts, "Id", "Naam", model.TijdSlotId);
+                return View(model);
+            }
+
+            bool isGewijzigd = reservatie.Datum != model.Datum ||
+                               reservatie.TijdSlotId != model.TijdSlotId ||
+                               reservatie.AantalPersonen != model.AantalPersonen;
+
+            reservatie.Datum = model.Datum;
+            reservatie.TijdSlotId = model.TijdSlotId;
+            reservatie.AantalPersonen = model.AantalPersonen;
+            reservatie.Opmerking = model.Opmerking;
+            reservatie.IsAanwezig = model.IsAanwezig;
+
+            _unitOfWork.Reservaties.Update(reservatie);
+            await _unitOfWork.SaveAsync();
+
+            if (isGewijzigd)
+            {
+                try
+                {
+                    var subject = "Wijziging Reservatie - Casa Tapas";
+                    var body = $@"Beste {reservatie.CustomUser.Voornaam},
+
+Uw reservatie is gewijzigd door het restaurant.
+
+Nieuwe details:
+Datum: {model.Datum:dd-MM-yyyy}
+Tijd: {gekozenTijdslot.Naam}
+Personen: {model.AantalPersonen}
+
+Met vriendelijke groet,
+Team Casa Tapas";
+
+                    _emailService.SendEmail(reservatie.CustomUser.Email, subject, body);
+                    TempData["SuccessMessage"] = "Reservatie gewijzigd en mail verstuurd.";
+                }
+                catch
+                {
+                    string mailError = "Wijziging opgeslagen, maar mail kon NIET verstuurd worden.";
+                    if (TempData["WarningMessage"] != null)
+                        TempData["WarningMessage"] += " " + mailError;
+                    else
+                        TempData["WarningMessage"] = mailError;
+                }
+            }
+            else
+            {
+                if (TempData["WarningMessage"] == null)
+                {
+                    TempData["SuccessMessage"] = "Reservatie bijgewerkt.";
+                }
+            }
+
+            return RedirectToAction("Beheren", new { datum = model.Datum.ToString("yyyy-MM-dd") });
         }
     }
 }

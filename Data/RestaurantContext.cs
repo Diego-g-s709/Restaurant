@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using Restaurant.Models;
 
 namespace Restaurant.Data
@@ -12,6 +11,7 @@ namespace Restaurant.Data
 
         // DbSets
         public DbSet<Land> Landen { get; set; }
+
         public DbSet<CustomUser> CustomUsers { get; set; }
         public DbSet<Status> Statussen { get; set; }
         public DbSet<Tijdslot> Tijdslots { get; set; }
@@ -26,6 +26,8 @@ namespace Restaurant.Data
         public DbSet<Parameter> Parameters { get; set; }
         public DbSet<PrijsProduct> PrijsProducten { get; set; }
         public DbSet<Bestelling> Bestellingen { get; set; }
+
+        public DbSet<Review> Reviews { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -64,7 +66,6 @@ namespace Restaurant.Data
                     .WithMany(ts => ts.Reservaties)
                     .HasForeignKey(r => r.TijdSlotId)
                     .OnDelete(DeleteBehavior.Restrict);
-
             });
 
             // TafelLijst
@@ -164,6 +165,17 @@ namespace Restaurant.Data
                 entity.HasOne(b => b.Status)
                     .WithMany(s => s.Bestellingen)
                     .HasForeignKey(b => b.StatusId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Review
+            modelBuilder.Entity<Review>(entity =>
+            {
+                entity.ToTable("Review");
+
+                entity.HasOne(r => r.Reservatie)
+                    .WithOne(res => res.Review)
+                    .HasForeignKey<Review>(r => r.ReservatieId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
         }

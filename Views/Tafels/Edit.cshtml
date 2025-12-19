@@ -4,51 +4,60 @@
     ViewData["Title"] = "Tafel bewerken";
 }
 
-<h1 class="mt-4">Tafel bewerken</h1>
-
-<form asp-action="Edit" method="post">
-    <input type="hidden" asp-for="Id" />
-
-    <div class="mb-3">
-        <label asp-for="TafelNummer" class="form-label">
-            Tafel nummer
-        </label>
-        <input asp-for="TafelNummer" class="form-control" />
-        <span asp-validation-for="TafelNummer" class="text-danger"></span>
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Tafel bewerken
+        </h2>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="AantalPersonen" class="form-label">
-            Aantal personen
-        </label>
-        <input asp-for="AantalPersonen" class="form-control" />
-        <span asp-validation-for="AantalPersonen" class="text-danger"></span>
-    </div>
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="casa-card p-5">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
 
-    <div class="mb-3">
-        <label asp-for="MinAantalPersonen" class="form-label">
-            Minimum aantal personen
-        </label>
-        <input asp-for="MinAantalPersonen" class="form-control" />
-        <span asp-validation-for="MinAantalPersonen" class="text-danger"></span>
-    </div>
+                    <div class="mb-4">
+                        <label asp-for="TafelNummer" class="casa-label">Tafel nummer</label>
+                        <input asp-for="TafelNummer" class="casa-input" />
+                        <span asp-validation-for="TafelNummer" class="text-danger small"></span>
+                    </div>
 
-    <div class="form-check mb-3">
-        <input asp-for="Actief" class="form-check-input" />
-        <label asp-for="Actief" class="form-check-label"></label>
-    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label asp-for="AantalPersonen" class="casa-label">Aantal personen</label>
+                            <input asp-for="AantalPersonen" class="casa-input" type="number" min="1" />
+                            <span asp-validation-for="AantalPersonen" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label asp-for="MinAantalPersonen" class="casa-label">Minimum personen</label>
+                            <input asp-for="MinAantalPersonen" class="casa-input" type="number" min="1" />
+                            <span asp-validation-for="MinAantalPersonen" class="text-danger small"></span>
+                        </div>
+                    </div>
 
-    <div class="mb-3">
-        <label asp-for="QrBarcode" class="form-label">
-            QR-code
-        </label>
-        <input asp-for="QrBarcode" class="form-control" />
-        <span asp-validation-for="QrBarcode" class="text-danger"></span>
-    </div>
+                    <div class="mb-4">
+                        <label asp-for="QrBarcode" class="casa-label">QR-code</label>
+                        <input asp-for="QrBarcode" class="casa-input" />
+                        <span asp-validation-for="QrBarcode" class="text-danger small"></span>
+                    </div>
 
-    <button type="submit" class="btn btn-primary">Opslaan</button>
-    <a asp-action="Index" class="btn btn-secondary">Annuleren</a>
-</form>
+                    <div class="form-check mb-5">
+                        <input asp-for="Actief" class="form-check-input" />
+                        <label asp-for="Actief" class="form-check-label text-muted">Tafel is actief</label>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3">
+                        <a asp-action="Index" class="btn btn-link text-muted text-decoration-none align-self-center">Annuleren</a>
+                        <button type="submit" class="btn-casa-gold">
+                            <i class="fas fa-save me-2"></i> Wijzigingen opslaan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

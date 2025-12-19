@@ -1,0 +1,104 @@
+﻿@model Restaurant.ViewModels.CategorieViewModel
+@{
+    ViewData["Title"] = "Categorie Verwijderen";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0" style="font-family: var(--font-script); font-size: 3rem; color: var(--casa-green);">
+            Categorie verwijderen
+        </h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="casa-card p-5 mb-4 border border-danger">
+                    <div class="text-center text-danger mb-3">
+                        <i class="fas fa-exclamation-circle fa-3x"></i>
+                    </div>
+                    <h5 class="text-center text-danger mb-3">Kan niet verwijderen</h5>
+                    <p class="text-center">@TempData["ErrorMessage"]</p>
+
+                    @if (TempData["Producten"] != null)
+                    {
+                        <div class="bg-light p-3 rounded mt-3">
+                            <strong>Volgende producten moeten eerst worden verplaatst of gedeactiveerd:</strong>
+                            <ul class="mb-0 mt-2 ps-3">
+                                @foreach (var product in (List<string>)TempData["Producten"])
+                                {
+                                    <li>@product</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <div class="mt-4 text-center">
+                        <a asp-action="Index" class="btn-casa-gold text-decoration-none">
+                            <i class="fas fa-arrow-left me-2"></i> Terug naar overzicht
+                        </a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="casa-card p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                        <h4 class="fw-bold">Weet je het zeker?</h4>
+                        <p class="text-muted">Je staat op het punt om de volgende categorie definitief te verwijderen:</p>
+                    </div>
+
+                    <div class="bg-light p-4 rounded mb-4">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3 text-end">Naam:</dt>
+                            <dd class="col-sm-9 fw-bold">@Model.Naam</dd>
+
+                            <dt class="col-sm-3 text-end">Type:</dt>
+                            <dd class="col-sm-9">
+                                <span class="badge bg-info text-white">@Model.TypeNaam</span>
+                            </dd>
+
+                            <dt class="col-sm-3 text-end">Aantal producten:</dt>
+                            <dd class="col-sm-9">
+                                @if (Model.AantalProducten > 0)
+                                {
+                                    <span class="badge bg-warning text-dark">@Model.AantalProducten producten</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Geen producten</span>
+                                }
+                            </dd>
+
+                            <dt class="col-sm-3 text-end">Actief:</dt>
+                            <dd class="col-sm-9">
+                                @if (Model.Actief)
+                                {
+                                    <span class="text-success fw-bold">Actief</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Inactief</span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+
+                    <form asp-action="Delete" method="post" class="text-center">
+                        <input type="hidden" asp-for="Id" />
+
+                        <button type="submit" class="btn btn-danger rounded-pill px-4 py-2 fw-bold">
+                            <i class="fas fa-trash me-2"></i> JA, VERWIJDEREN
+                        </button>
+                        <a asp-action="Index" class="btn btn-link text-muted text-decoration-none ms-3">
+                            Annuleren
+                        </a>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

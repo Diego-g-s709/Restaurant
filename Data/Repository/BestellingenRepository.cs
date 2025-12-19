@@ -1,8 +1,11 @@
-﻿namespace Restaurant.Data.Repository
+﻿using Microsoft.EntityFrameworkCore;
+using Restaurant.Models;
+
+namespace Restaurant.Data.Repository
 {
     public class BestellingenRepository : GenericRepository<Bestelling>, IBestellingenRepository
     {
-        private RestaurantContext _context;
+        private readonly RestaurantContext _context;
 
         public BestellingenRepository(RestaurantContext context) : base(context)
         {
@@ -15,14 +18,13 @@
                 .Include(b => b.Product)
                     .ThenInclude(p => p.Categorie)
                 .Include(b => b.Product)
-                    .ThenInclude(p => p.PrijsProducten)
+                    .ThenInclude(p => p.PrijsProducten) // 👈 DIT TOEVOEGEN
                 .Include(b => b.Status)
                 .Include(b => b.Reservatie)
                     .ThenInclude(r => r.CustomUser)
                 .OrderByDescending(b => b.Id)
                 .ToListAsync();
         }
-
 
         public IQueryable<Bestelling> GetAllIncludingProductAndStatusQueryable()
         {
