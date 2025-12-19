@@ -1,4 +1,5 @@
 ﻿using System.Security.Claims;
+using System.Text;
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -278,33 +279,45 @@ namespace Restaurant.Controllers
             {
                 var klantEmail = User.FindFirstValue(ClaimTypes.Email);
 
-                if (!string.IsNullOrEmpty(klantEmail))
+                if (!string.IsNullOrWhiteSpace(klantEmail))
                 {
-                    var subject = "Reservatiebevestiging - Casa Tapas";
+                    var subject = "Reservatiebevestiging - Restaurant";
 
-                    var body = $@"Beste klant,
-                                    Uw reservatie is succesvol bevestigd!
+                    var klantMail = new StringBuilder();
+                    klantMail.AppendLine("Beste klant,");
+                    klantMail.AppendLine("");
+                    klantMail.AppendLine("Uw reservatie is succesvol bevestigd!");
+                    klantMail.AppendLine("");
+                    klantMail.AppendLine($"📅 Datum: {datum:dddd dd MMMM yyyy}");
+                    klantMail.AppendLine("");
+                    klantMail.AppendLine($"🕐 Tijdslot: {tijdslot?.Naam ?? "Onbekend"}");
+                    klantMail.AppendLine("");
+                    klantMail.AppendLine($"👥 Aantal personen: {aantalPersonen}");
+                    klantMail.AppendLine("");
 
-                                📅 Datum: {datum:dddd dd MMMM yyyy}
-                                🕐 Tijdslot: {tijdslot?.Naam ?? "Onbekend"}
-                                👥 Aantal personen: {aantalPersonen}";
-
-                    if (!string.IsNullOrEmpty(model.Opmerking))
+                    if (!string.IsNullOrWhiteSpace(model.Opmerking))
                     {
-                        body += $@"
-                        💬 Opmerking: {model.Opmerking}";
+                        klantMail.AppendLine($"💬 Opmerking: {model.Opmerking}");
+                        klantMail.AppendLine("");
                     }
 
-                    body += $@"
+                    klantMail.AppendLine($"Reservatienummer: {reservatie.Id}");
+                    klantMail.AppendLine("");
+                    klantMail.AppendLine("We kijken ernaar uit u te verwelkomen!");
+                    klantMail.AppendLine("");
+                    klantMail.AppendLine("Met vriendelijke groet,");
+                    klantMail.AppendLine("");
+                    klantMail.AppendLine("Casa Tapas");
 
-                            Reservatienummer: {reservatie.Id}
+                    var mailBody = klantMail
+                        .ToString()
+                        .Replace("\r\n", "<br>");
 
-                        We kijken ernaar uit u te verwelkomen!
-
-                        Met vriendelijke groet,
-H                       Casa Tapas";
-
-                    _emailService.SendEmail(klantEmail, subject, body);
+                    _emailService.SendEmail(
+                        klantEmail,
+                        subject,
+                        mailBody
+                    );
                 }
             }
             catch (Exception ex)
@@ -313,11 +326,10 @@ H                       Casa Tapas";
             }
 
             TempData.Clear();
-
             return RedirectToAction("Bevestiging", new { id = reservatie.Id });
         }
 
-        [HttpGet]
+            [HttpGet]
         public async Task<IActionResult> Bevestiging(int id)
         {
             var reservatie = await _unitOfWork.Reservaties.GetByIdAsync(id);
