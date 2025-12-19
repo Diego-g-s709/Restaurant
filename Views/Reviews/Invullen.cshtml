@@ -1,31 +1,61 @@
-﻿@model ReviewViewModel
+﻿@model Restaurant.ViewModels.ReviewViewModel
 
-<h2>Geef uw review</h2>
-
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+@{
+    ViewData["Title"] = "Review Schrijven";
 }
 
-<form asp-action="Invullen" method="post">
-    @Html.AntiForgeryToken()
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="casa-card p-5">
 
-    <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="Token" />
+                <div class="text-center mb-4">
+                    <h2 style="font-family: var(--font-script); font-size: 3.5rem; color: var(--casa-green);">
+                        Geef uw review
+                    </h2>
+                    <p class="text-muted">Hoe was uw ervaring bij Casa Tapas?</p>
+                </div>
 
-    <div class="mb-3">
-        <label>Sterren (1–5)</label>
-        <input asp-for="AantalSterren" type="number" min="1" max="5" class="form-control" />
-        <span asp-validation-for="AantalSterren" class="text-danger"></span>
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show mb-4">
+                        <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <form asp-action="Invullen" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="Token" />
+
+                    <div class="mb-4">
+                        <label asp-for="AantalSterren" class="casa-label">Aantal Sterren (1–5)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-0 border-bottom rounded-0 ps-0" style="border-color: #ccc !important;">
+                                <i class="fas fa-star" style="color: var(--casa-gold);"></i>
+                            </span>
+                            <input asp-for="AantalSterren" type="number" min="1" max="5" class="casa-input ps-2" placeholder="5" />
+                        </div>
+                        <span asp-validation-for="AantalSterren" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Opmerking" class="casa-label">Opmerking</label>
+                        <textarea asp-for="Opmerking" class="casa-input" rows="4" placeholder="Vertel ons wat u ervan vond..."></textarea>
+                    </div>
+
+                    <div class="text-center mt-5">
+                        <button type="submit" class="btn-casa-gold w-100 py-2" style="font-size: 1.1rem;">
+                            VERSTUREN
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-
-    <div class="mb-3">
-        <label>Opmerking</label>
-        <textarea asp-for="Opmerking" class="form-control"></textarea>
-    </div>
-
-    <button type="submit" class="btn btn-success">Versturen</button>
-</form>
+</div>
 
 @section Scripts {
     @{
